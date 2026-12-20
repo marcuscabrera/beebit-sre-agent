@@ -1,0 +1,17 @@
+{
+ "checagens": {
+  "sete_secoes": true,
+  "timeline_verbatim": true,
+  "draft_marcado": true,
+  "ausentes_a_confirmar": true,
+  "sem_horario_inventado": true
+ },
+ "tentativas": 1,
+ "segundos": 23.6,
+ "tok_s": 18.75,
+ "rss_mb": 1351.8,
+ "horarios_suspeitos": [],
+ "secoes": 7,
+ "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+ "rascunho": "eval/resultados/fase3-rascunho-exemplo.md"
+}

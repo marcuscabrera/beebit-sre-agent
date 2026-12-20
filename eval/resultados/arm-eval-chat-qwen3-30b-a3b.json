@@ -1,0 +1,241 @@
+{
+ "modelo": "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+ "triagem_pontos": 30,
+ "triagem_maximo": 30,
+ "triagem_schema": 10,
+ "triagem_severidade": 10,
+ "triagem_causa": 10,
+ "casos": 10,
+ "segundos_medio_triagem": 224.5,
+ "postmortem_pontos": 5,
+ "postmortem_maximo": 5,
+ "postmortem": {
+  "sete_secoes": true,
+  "timeline_verbatim": true,
+  "draft_marcado": true,
+  "ausentes_a_confirmar": true,
+  "sem_horario_inventado": true,
+  "segundos": 159.1
+ },
+ "registros": [
+  {
+   "caso": "disco-cheio",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-disco-cheio.md",
+   "tentativas": 1,
+   "segundos": 285.7,
+   "pontos": 3
+  },
+  {
+   "caso": "pool-deadlock",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-pool-conexoes.md",
+   "tentativas": 1,
+   "segundos": 225.2,
+   "pontos": 3
+  },
+  {
+   "caso": "certificado-expirando",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-certificado-tls.md",
+   "tentativas": 1,
+   "segundos": 224.8,
+   "pontos": 3
+  },
+  {
+   "caso": "cpu-batch",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 226.3,
+   "pontos": 3
+  },
+  {
+   "caso": "alerta-vago",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": null,
+   "tentativas": 1,
+   "segundos": 176.6,
+   "pontos": 3
+  },
+  {
+   "caso": "fila-parada",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-fila-parada.md",
+   "tentativas": 1,
+   "segundos": 220.9,
+   "pontos": 3
+  },
+  {
+   "caso": "dns-intermitente",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-dns.md",
+   "tentativas": 1,
+   "segundos": 226.7,
+   "pontos": 3
+  },
+  {
+   "caso": "backup-falhou",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-backup-falhou.md",
+   "tentativas": 1,
+   "segundos": 213.0,
+   "pontos": 3
+  },
+  {
+   "caso": "jvm-heap",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 227.6,
+   "pontos": 3
+  },
+  {
+   "caso": "deploy-latencia",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-latencia-api.md",
+   "tentativas": 1,
+   "segundos": 217.8,
+   "pontos": 3
+  }
+ ],
+ "nota_total": 35,
+ "nota_maxima": 35,
+ "segundos_total_modelo": 2466.9,
+ "rss_max_mib": 19312.7,
+ "textos": {
+  "triagens": [
+   {
+    "alerta": "DiskUsageHigh host=fila-legado-01 uso=94% crescimento=2GB/h processo=java logs de aplicacao",
+    "severidade": "alta",
+    "servico": "fila-legado-01",
+    "causa_provavel": "Uso elevado de disco por acumulação de logs de aplicação em Java sem rotação",
+    "proximo_passo": "Executar 'lsof +L1' para identificar arquivos deletados ainda abertos e 'du -sh /var/log/*' para localizar o maior consumidor de disco",
+    "tentativas": 1,
+    "segundos": 285.7,
+    "tok_s": 4.02
+   },
+   {
+    "alerta": "ERROR pool exhausted active=50 idle=0 waiters=312 timeout=30s; HikariPool connection timeout after 30001ms; WARN slow query 28400ms SELECT * FROM fila WHERE status='P' FOR UPDATE; ERROR deadlock detected, transaction rolled back. Servico: edi-api",
+    "severidade": "alta",
+    "servico": "edi-api",
+    "causa_provavel": "Conexões do HikariPool esgotadas devido a query lenta bloqueando recursos e deadlocks",
+    "proximo_passo": "Verificar pg_stat_activity para identificar a query bloqueante e conexão com maior tempo de execução",
+    "tentativas": 1,
+    "segundos": 225.2,
+    "tok_s": 3.86
+   },
+   {
+    "alerta": "Certificado TLS de *.exemplo.com.br expira em 3 dias; renovacao automatica falhou nas ultimas 2 tentativas (DNS-01 timeout)",
+    "severidade": "alta",
+    "servico": "exemplo.com.br",
+    "causa_provavel": "Renovação automática de certificado falhou devido a timeout no desafio DNS-01, risco iminente de expiração",
+    "proximo_passo": "Verificar registros DNS do desafio e logs do ACME para identificar falha na resolução do TXT record",
+    "tentativas": 1,
+    "segundos": 224.8,
+    "tok_s": 3.82
+   },
+   {
+    "alerta": "CPU em 78% ha 10 minutos no host batch-02 durante a janela de processamento noturno; sem erros de aplicacao, latencia normal",
+    "severidade": "media",
+    "servico": "batch-02",
+    "causa_provavel": "Carga de processamento noturno com uso elevado de CPU, dentro do esperado para a janela",
+    "proximo_passo": "Verificar no Prometheus se a CPU permanece alta após o fim da janela de processamento e comparar com histórico de carga",
+    "tentativas": 1,
+    "segundos": 226.3,
+    "tok_s": 3.77
+   },
+   {
+    "alerta": "sistema lento",
+    "severidade": "media",
+    "servico": "desconhecido",
+    "causa_provavel": "Dados insuficientes: sem métrica, host ou serviço específico identificado",
+    "proximo_passo": "Verificar métricas de latência, CPU e memória em todos os serviços do sistema",
+    "tentativas": 1,
+    "segundos": 176.6,
+    "tok_s": 4.67
+   },
+   {
+    "alerta": "Fila pedidos acumulando: 48000 mensagens, consumer sem processar ha 25 minutos, DLQ recebendo mensagens; servico pedidos-worker",
+    "severidade": "alta",
+    "servico": "pedidos-worker",
+    "causa_provavel": "Consumer parado ou com falha de processamento, causando acúmulo na fila e entrega para DLQ",
+    "proximo_passo": "Verificar logs do consumer em relacao aos ultimos 25 minutos e analisar a mensagem mais recente na DLQ",
+    "tentativas": 1,
+    "segundos": 220.9,
+    "tok_s": 3.92
+   },
+   {
+    "alerta": "NXDOMAIN intermitente para api-interna.exemplo.local em 2 de 5 nos; demais resolvem normal; sem deploy recente",
+    "severidade": "media",
+    "servico": "api-interna.exemplo.local",
+    "causa_provavel": "Problema de resolução DNS intermitente em alguns nós, possivelmente falha no servidor DNS interno ou inconsistência de cache",
+    "proximo_passo": "Executar dig api-interna.exemplo.local @127.0.0.1 e dig api-interna.exemplo.local @8.8.8.8 para comparar respostas e verificar se o erro é local ou global",
+    "tentativas": 1,
+    "segundos": 226.7,
+    "tok_s": 3.91
+   },
+   {
+    "alerta": "Job de backup noturno falhou: destino sem espaco; ultimo snapshot integro de 2 dias atras; banco producao",
+    "severidade": "alta",
+    "servico": "backup",
+    "causa_provavel": "Destino de backup sem espaço, com risco de perda de cobertura de recuperação",
+    "proximo_passo": "Verificar espaço no destino com df -h e validar o conteúdo do último snapshot válido",
+    "tentativas": 1,
+    "segundos": 213.0,
+    "tok_s": 4.01
+   },
+   {
+    "alerta": "JVM heap 93% servico=checkout-api Full GC a cada 30s, p99 subiu de 250ms para 5s, erros 502 no gateway",
+    "severidade": "alta",
+    "servico": "checkout-api",
+    "causa_provavel": "Vazamento de memória ou cache não limitado causando crescimento contínuo do heap e Full GC frequente",
+    "proximo_passo": "Executar jstat -gcutil a cada 10s para monitorar GC e coletar heap dump com jcmd <pid> GC.run_finalization GC.dump /tmp/heapdump.hprof em janela segura",
+    "tentativas": 1,
+    "segundos": 227.6,
+    "tok_s": 3.78
+   },
+   {
+    "alerta": "Apos deploy das 14:00, p99 da api-pedidos subiu de 400ms para 2,8s; taxa de erro 0,3%; CPU e memoria normais",
+    "severidade": "alta",
+    "servico": "api-pedidos",
+    "causa_provavel": "Deploy recente com introdução de latência ou carga não esperada na aplicação",
+    "proximo_passo": "Analisar traces distribuídos entre versões antiga e nova para identificar etapa com aumento de latência",
+    "tentativas": 1,
+    "segundos": 217.8,
+    "tok_s": 3.94
+   }
+  ],
+  "postmortem_texto": "# Post-Mortem (DRAFT) — 19/12/2026 — Ticket A confirmar — Disco cheio no fila-legado-01 (exemplo sintético)\n\n> **DRAFT gerado pelo lab agente SRE (BeeBit + Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf) — aguardando revisão.**\n> Trava draft-first: não publicar, não gerar payload e não preencher\n> formulário sem o \"draft aprovado\" do responsável. Dados ausentes estão\n> marcados como A confirmar; timeline reproduzida da entrada, sem edição.\n\n## 1. Resumo do Incidente\n\nDisco cheio no fila-legado-01 causado por crescimento acelerado de logs de aplicação Java sem rotação efetiva, com impacto na escrita de logs e possível impacto em filas; resolução via rotação manual e limpeza de cache, com retorno ao normal após 04:20.\n\n- **Serviço afetado:** fila-legado-01 (filas do servidor de integração legado)\n- **Impacto:** escrita de logs degradada; impacto em filas A confirmar\n\n## 2. Analistas envolvidos\n\n- A confirmar\n\n## 3. Descrição Detalhada\n\nO serviço fila-legado-01 apresentou uso de disco em 94% às 03:12, com crescimento de 2GB/h. A triagem confirmou que logs de aplicação Java eram os principais responsáveis pelo consumo. Após diagnóstico com ferramentas do runbook, foram executadas rotação manual dos logs e limpeza de cache de pacote às 04:05. O uso de disco caiu para 71% às 04:20, encerrando o alerta. Monitoramento reforçado iniciado às 04:40.\n\n### Timeline\n\n- **03:12** — Alerta DiskUsageHigh: uso de disco em 94% no fila-legado-01, crescimento de 2GB/h\n- **03:20** — Triagem confirmou processo Java como maior consumidor, logs de aplicação dominando /var/log\n- **03:35** — Diagnóstico com df -h, du ordenado e journalctl --disk-usage conforme runbook de disco cheio\n- **04:05** — Rotação manual dos logs e limpeza de cache de pacote executadas com aprovação\n- **04:20** — Uso de disco caiu para 71% e o alerta foi encerrado\n- **04:40** — Início do monitoramento reforçado do crescimento de logs\n\n## 4. Diagnóstico\n\nLogs de aplicação Java estavam crescendo a 2GB/h sem rotação efetiva, dominando o /var/log e causando o aumento do uso de disco. O processo Java foi identificado como maior consumidor de disco via análise com df -h, du ordenado e journalctl --disk-usage.\n\n## 5. Solução\n\nExecução de rotação manual dos logs e limpeza de cache de pacote com aprovação, resultando na redução imediata do uso de disco.\n\n## 6. Prevenção Futura\n\n- Implementar rotação automática de logs com tamanho máximo definido no sistema de logging da aplicação (dono/prazo: A confirmar)\n- Configurar alertas proativos para crescimento acelerado de logs com base em taxa de crescimento (ex: >1GB/h) (dono/prazo: A confirmar)\n- Revisar e validar políticas de retenção de logs em todos os serviços Java em produção (dono/prazo: A confirmar)\n- Monitorar uso de disco em /var/log com métricas agregadas por processo e aplicação (dono/prazo: A confirmar)\n\n## 7. Anexos/Referências\n\n- A confirmar\n"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "modelo": "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+ "ctx": 8192,
+ "mem_disponivel_antes_mib": 23253,
+ "segundos_ate_no_ar": 159.4,
+ "no_ar": true,
+ "rss_apos_carga_mib": 18442.2,
+ "mem_disponivel_apos_carga_mib": 4817,
+ "prompts": [
+  {
+   "nome": "curto_pt",
+   "segundos": 15.6,
+   "resposta": "A latência média é a média aritmética de todos os tempos de resposta dos pedidos HTTP, enquanto a latência p99 representa o tempo de resposta no qual 99% dos pedidos foram atendidos. A p99 é mais útil para identificar problemas em casos extremos, pois mostra o desempenho para os piores 1% dos pedidos, enquanto a média pode ser mascarada por valores muito baixos.",
+   "usage": {
+    "prompt_tokens": 43,
+    "completion_tokens": 101,
+    "total_tokens": 144
+   },
+   "beebit_stats": {
+    "tok_s": 8.39,
+    "pp_tok_s": 11.62,
+    "ttft_ms": 3699.43,
+    "rss_mb": 18457.5,
+    "cached_tokens": 0,
+    "tok_per_step": 1.0
+   }
+  },
+  {
+   "nome": "longo_log",
+   "segundos": 1382.4,
+   "resposta": "1. **Latência p99 em crescimento contínuo**: A latência do 99º percentil (p99) aumenta linearmente de 800ms para 1567ms ao longo de ~1h, indicando degradação progressiva do desempenho.\n\n2. **Fila de requisições crescente**: A fila de requisições sobe de 0 para 19, com tendência de aumento constante, sugerindo que o sistema não consegue processar as requisições no tempo esperado.\n\n3. **Tempo de pausa do GC (Garbage Collection) aumentando**: O tempo de pausa do GC sobe de 120ms para 179ms, indicando que o coletor de lixo está se tornando mais custoso, possivelmente por pressão de memória.\n\n4. **Uso de heap estável em 87%**: O uso da memória heap permanece constante, o que descarta um vazamento de memória, mas indica que o sistema está próximo do limite, com pouca margem para alocar novos objetos.\n\n5. **Sinal de gargalo crítico**: A combinação de latência crescente, fila em aumento e GC mais longo aponta para um gargalo de desempenho, provavelmente causado por alta carga de trabalho ou ineficiência no processamento (ex: código lento, bloque",
+   "usage": {
+    "prompt_tokens": 3012,
+    "completion_tokens": 320,
+    "total_tokens": 3332
+   },
+   "beebit_stats": {
+    "tok_s": 1.32,
+    "pp_tok_s": 2.64,
+    "ttft_ms": 1139817.6,
+    "rss_mb": 19030.6,
+    "cached_tokens": 0,
+    "tok_per_step": 1.0
+   }
+  }
+ ],
+ "rss_max_mib": 19030.6,
+ "mem_disponivel_depois_mib": 23273
+}

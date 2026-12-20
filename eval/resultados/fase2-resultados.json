@@ -1,0 +1,136 @@
+{
+ "casos": 8,
+ "keyword_top1": 6,
+ "embedding_top1": 6,
+ "hibrido_top1": 6,
+ "cosseno_fora_de_escopo": [
+  0.2408,
+  0.3467
+ ],
+ "cosseno_dentro": [
+  0.5622,
+  0.5964,
+  0.5296,
+  0.5483,
+  0.7054,
+  0.61,
+  0.6884,
+  0.6109
+ ],
+ "registros": [
+  {
+   "consulta": "armazenamento esgotado, aplicacao nao consegue gravar arquivos",
+   "esperado": "runbooks/exemplo-disco-cheio.md",
+   "keyword_top1": "runbooks/exemplo-pool-conexoes.md",
+   "embedding_top1": "runbooks/exemplo-backup-falhou.md",
+   "embedding_cosseno": 0.5622,
+   "hibrido_top1": "runbooks/exemplo-backup-falhou.md",
+   "hibrido_score": 0.5622,
+   "keyword_ok": false,
+   "embedding_ok": false,
+   "hibrido_ok": false
+  },
+  {
+   "consulta": "transacoes esperando conexao, banco recusando novas sessoes",
+   "esperado": "runbooks/exemplo-pool-conexoes.md",
+   "keyword_top1": "runbooks/exemplo-pool-conexoes.md",
+   "embedding_top1": "runbooks/exemplo-pool-conexoes.md",
+   "embedding_cosseno": 0.5964,
+   "hibrido_top1": "runbooks/exemplo-pool-conexoes.md",
+   "hibrido_score": 0.6764,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "cadeia de confianca vence esta semana e a emissao automatica quebrou",
+   "esperado": "runbooks/exemplo-certificado-tls.md",
+   "keyword_top1": "runbooks/exemplo-certificado-tls.md",
+   "embedding_top1": "runbooks/exemplo-certificado-tls.md",
+   "embedding_cosseno": 0.5296,
+   "hibrido_top1": "runbooks/exemplo-certificado-tls.md",
+   "hibrido_score": 0.5896,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "coletor de lixo rodando sem parar e o servico cada vez mais lento",
+   "esperado": "runbooks/exemplo-jvm-memoria.md",
+   "keyword_top1": null,
+   "embedding_top1": "runbooks/exemplo-fila-parada.md",
+   "embedding_cosseno": 0.5483,
+   "hibrido_top1": "runbooks/exemplo-fila-parada.md",
+   "hibrido_score": 0.5483,
+   "keyword_ok": false,
+   "embedding_ok": false,
+   "hibrido_ok": false
+  },
+  {
+   "consulta": "mensagens acumulando sem ninguem consumir, entregas paradas",
+   "esperado": "runbooks/exemplo-fila-parada.md",
+   "keyword_top1": "runbooks/exemplo-fila-parada.md",
+   "embedding_top1": "runbooks/exemplo-fila-parada.md",
+   "embedding_cosseno": 0.7054,
+   "hibrido_top1": "runbooks/exemplo-fila-parada.md",
+   "hibrido_score": 0.7454,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "nome do servico nao resolve em alguns nos, erro intermitente",
+   "esperado": "runbooks/exemplo-dns.md",
+   "keyword_top1": "runbooks/exemplo-dns.md",
+   "embedding_top1": "runbooks/exemplo-dns.md",
+   "embedding_cosseno": 0.61,
+   "hibrido_top1": "runbooks/exemplo-dns.md",
+   "hibrido_score": 0.65,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "respostas demorando muito, cliente estourando o tempo limite",
+   "esperado": "runbooks/exemplo-latencia-api.md",
+   "keyword_top1": "runbooks/exemplo-latencia-api.md",
+   "embedding_top1": "runbooks/exemplo-latencia-api.md",
+   "embedding_cosseno": 0.6884,
+   "hibrido_top1": "runbooks/exemplo-latencia-api.md",
+   "hibrido_score": 0.7284,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "copia de seguranca da noite nao completou, ultimo snapshot velho",
+   "esperado": "runbooks/exemplo-backup-falhou.md",
+   "keyword_top1": "runbooks/exemplo-backup-falhou.md",
+   "embedding_top1": "runbooks/exemplo-backup-falhou.md",
+   "embedding_cosseno": 0.6109,
+   "hibrido_top1": "runbooks/exemplo-backup-falhou.md",
+   "hibrido_score": 0.6509,
+   "keyword_ok": true,
+   "embedding_ok": true,
+   "hibrido_ok": true
+  },
+  {
+   "consulta": "receita de bolo de cenoura com cobertura de chocolate",
+   "esperado": null,
+   "keyword_top1": null,
+   "embedding_top1": "runbooks/exemplo-dns.md",
+   "embedding_cosseno": 0.2408,
+   "hibrido_top1": "runbooks/exemplo-dns.md",
+   "hibrido_score": 0.2408
+  },
+  {
+   "consulta": "previsao de ondas para surfar no fim de semana",
+   "esperado": null,
+   "keyword_top1": null,
+   "embedding_top1": "runbooks/exemplo-latencia-api.md",
+   "embedding_cosseno": 0.3467,
+   "hibrido_top1": "runbooks/exemplo-latencia-api.md",
+   "hibrido_score": 0.3467
+  }
+ ]
+}

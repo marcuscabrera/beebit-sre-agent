@@ -1,0 +1,136 @@
+{
+ "modelo": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+ "triagem_pontos": 30,
+ "triagem_maximo": 30,
+ "triagem_schema": 10,
+ "triagem_severidade": 10,
+ "triagem_causa": 10,
+ "casos": 10,
+ "segundos_medio_triagem": 75.0,
+ "postmortem_pontos": 5,
+ "postmortem_maximo": 5,
+ "postmortem": {
+  "sete_secoes": true,
+  "timeline_verbatim": true,
+  "draft_marcado": true,
+  "ausentes_a_confirmar": true,
+  "sem_horario_inventado": true,
+  "segundos": 177.3
+ },
+ "registros": [
+  {
+   "caso": "disco-cheio",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-disco-cheio.md",
+   "tentativas": 1,
+   "segundos": 149.4,
+   "pontos": 3
+  },
+  {
+   "caso": "pool-deadlock",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-pool-conexoes.md",
+   "tentativas": 1,
+   "segundos": 77.1,
+   "pontos": 3
+  },
+  {
+   "caso": "certificado-expirando",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-certificado-tls.md",
+   "tentativas": 1,
+   "segundos": 75.4,
+   "pontos": 3
+  },
+  {
+   "caso": "cpu-batch",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 78.6,
+   "pontos": 3
+  },
+  {
+   "caso": "alerta-vago",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": null,
+   "tentativas": 1,
+   "segundos": 20.2,
+   "pontos": 3
+  },
+  {
+   "caso": "fila-parada",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-fila-parada.md",
+   "tentativas": 1,
+   "segundos": 70.9,
+   "pontos": 3
+  },
+  {
+   "caso": "dns-intermitente",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-dns.md",
+   "tentativas": 1,
+   "segundos": 63.6,
+   "pontos": 3
+  },
+  {
+   "caso": "backup-falhou",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-backup-falhou.md",
+   "tentativas": 1,
+   "segundos": 62.7,
+   "pontos": 3
+  },
+  {
+   "caso": "jvm-heap",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 79.3,
+   "pontos": 3
+  },
+  {
+   "caso": "deploy-latencia",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-latencia-api.md",
+   "tentativas": 1,
+   "segundos": 72.3,
+   "pontos": 3
+  }
+ ],
+ "nota_total": 35,
+ "nota_maxima": 35,
+ "segundos_total_modelo": 962.2,
+ "rss_max_mib": 3525.6
+}

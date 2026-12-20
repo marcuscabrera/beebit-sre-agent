@@ -1,0 +1,240 @@
+# beebit-sre-agent
+
+Agente de suporte SRE **somente leitura** rodando 100% local em CPU, com
+modelo pequeno self-hosted e custo zero por token: triagem de alertas com
+JSON validado, RAG de runbooks com citação e rascunho de post-mortem
+draft-first.
+
+Cenário da PoC: operação SRE da **FakeCorp** (empresa fictícia). Todos os
+alertas, runbooks, incidentes e resultados deste repositório são
+**sintéticos**, escritos para a prova de conceito — nenhum dado real de
+produção, cliente ou pessoa.
+
+## Resultado em uma tabela
+
+| Capacidade | Resultado medido |
+|---|---|
+| Triagem de alerta (JSON validado) | 10/10 schema, 10/10 severidade, 10/10 causa na suíte fixa |
+| RAG de runbooks | top1 6/8 (embedding 0.6B) e 7/8 (embedding 4B) em 8 consultas; **24/24 nos dois** em 28 consultas ampliadas; recusa fora de escopo |
+| Rascunho de post-mortem | 5/5 checagens estruturais, timeline verbatim, sem horário inventado |
+| Eval fixo v1 (regressão) | Qwen3-1.7B, Qwen3-4B-2507 e MoE Qwen3-30B-A3B **35/35**; Llama-3.1-8B 34/35; Coder-7B 33/35 |
+| Eval v2 difícil (desempate 1.7B × 4B) | **Empate 50/60 × 50/60** — 4B melhor onde responde (50/54 × 44/54 sem os longos), mas estourou timeout de 300 s nos 2 casos longos na VM ARM; 1.7B segue padrão por latência/RAM |
+
+Veredito: viável como camada de *classificar, resumir e recuperar* com
+humano decidindo. Não substitui modelo frontier nem investigação humana —
+o desenho assume essa fronteira: orquestração determinística, ferramentas
+em allowlist somente leitura, saída estruturada validada, trava draft-first.
+
+Relatórios completos: [`docs/relatorio-poc.md`](docs/relatorio-poc.md)
+(VM x86_64), [`docs/validacao-arm.md`](docs/validacao-arm.md) (VM ARM
+aarch64), [`docs/validacao-arm-moe-llama.md`](docs/validacao-arm-moe-llama.md)
+(MoE 30B-A3B + Llama-3.1-8B), [`docs/eval-v2-desempate.md`](docs/eval-v2-desempate.md)
+(eval difícil 1.7B × 4B + embedding ampliado) e
+[`docs/modelos-compativeis.md`](docs/modelos-compativeis.md) (pesquisa de
+modelos/licenças).
+
+## Arquitetura
+
+```
+alerta / pergunta / timeline
+        │
+        ▼
+┌──────────────────────────────────────────────────┐
+│ agente/agente.py · rag.py · postmortem.py         │  Python stdlib
+│ orquestração determinística + allowlist leitura   │
+└──────────────┬───────────────────────────────────┘
+               │ HTTP 127.0.0.1:11499 (só loopback)
+┌──────────────▼───────────────────────────────────┐
+│ BeeBit — motor GGUF em Rust, zero dependências,   │
+│ API compatível com OpenAI/Ollama, troca dinâmica  │
+│  ├─ chat:      Qwen3-1.7B-Q4_K_M (padrão)         │
+│  └─ embedding: Qwen3-Embedding-0.6B-Q8_0          │
+└──────────────────────────────────────────────────┘
+runbooks-exemplo/*.md ──► índice JSON local (vetores + hash do corpus)
+```
+
+Decisões estruturais:
+
+- **Quem escolhe ferramenta é o código, não o modelo.** Modelo de 1.7B
+  não é confiável para tool-calling livre; a orquestração é determinística
+  e o modelo só classifica/redige dentro de schema.
+- **Allowlist somente leitura:** `buscar_runbook`, `ler_log` confinado a
+  `agente/logs/` (path traversal bloqueado e testado), `classificar`.
+  Sem escrita, sem shell livre, sem rede externa, sem produção.
+- **Saída estruturada validada**, com uma tentativa de correção usando o
+  erro do validador; persistindo inválida, o agente falha declarando o
+  erro em vez de entregar lixo.
+- **Servidor efêmero em loopback:** o agente sobe o motor em
+  `127.0.0.1:11499` se preciso e o encerra ao sair.
+- **Achado central:** embedding do modelo de chat é inutilizável para
+  busca (top1 1/8). RAG exige modelo de embedding dedicado — aqui,
+  Qwen3-Embedding servido pelo mesmo motor.
+
+## Pré-requisitos
+
+- Linux x86_64 com AVX2 **ou** aarch64 com NEON; ~4 GB de RAM livres para
+  o conjunto mínimo (chat 1.7B + embedding 0.6B), ~4 GB de disco para os
+  modelos mínimos (~35 GB com todos os extras, incluindo o MoE de 18,6 GB;
+  o MoE pede ~20 GB de RAM livres para rodar residente).
+- Python 3.10+ (só stdlib — nenhuma dependência para instalar).
+- `curl` e `sha256sum` para o download dos modelos.
+- Motor BeeBit (abaixo) e, para compilar do fonte, toolchain Rust.
+
+## Motor (BeeBit) — não redistribuído aqui
+
+O [BeeBit](https://github.com/layer8labs8/beebit) é um projeto de
+terceiros sob **AGPL-3.0**. Este repositório **não redistribui o motor
+nem nenhum fork dele**; você obtém o binário do upstream ou compila do
+fonte, e coloca em `beebit/beebit`:
+
+```bash
+# opção A: release oficial do upstream (confira o SHA256SUMS da release)
+mkdir -p beebit
+# baixe o tarball da sua plataforma em
+# https://github.com/layer8labs8/beebit/releases e extraia o binário
+# para beebit/beebit
+
+# opção B: compilar do fonte (zero crates)
+git clone https://github.com/layer8labs8/beebit /tmp/beebit-src
+cd /tmp/beebit-src && cargo build --release --bin beebit
+mkdir -p "$OLDPWD/beebit" && cp target/release/beebit "$OLDPWD/beebit/"
+```
+
+Se preferir outro diretório, aponte `BEEBIT_DIR=/caminho` (o agente e os
+scripts respeitam a variável). A API é compatível com OpenAI, então trocar
+o motor por llama.cpp/Ollama é ajuste de endpoint, não reescrita.
+
+## Modelos — download com SHA-256
+
+Os modelos GGUF têm licenças próprias e também **não são redistribuídos**.
+O script baixa dos repositórios públicos originais e confere o SHA-256:
+
+```bash
+scripts/baixar-modelos.sh            # mínimo: Qwen3-1.7B + Embedding-0.6B (~1,7 GB)
+scripts/baixar-modelos.sh --todos    # + 4B-2507, Embedding-4B, Coder-7B, Llama-3.1-8B, MoE 30B-A3B (~35 GB)
+```
+
+| Modelo | Repo | Papel | Licença |
+|---|---|---|---|
+| Qwen3-1.7B Q4_K_M | `unsloth/Qwen3-1.7B-GGUF` | chat/triagem (padrão) | Apache-2.0 |
+| Qwen3-Embedding-0.6B Q8_0 | `Qwen/Qwen3-Embedding-0.6B-GGUF` | RAG | Apache-2.0 |
+| Qwen3-4B-Instruct-2507 Q4_K_M | `unsloth/Qwen3-4B-Instruct-2507-GGUF` | escalonamento de qualidade | Apache-2.0 |
+| Qwen3-Embedding-4B Q4_K_M | `Qwen/Qwen3-Embedding-4B-GGUF` | RAG melhor (MRL 1024) | Apache-2.0 |
+| Qwen2.5-Coder-7B-Instruct Q4_K_M | `bartowski/Qwen2.5-Coder-7B-Instruct-GGUF` | código/IaC offline | Apache-2.0 |
+| Llama-3.1-8B-Instruct Q4_K_M | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` | contraponto pt-BR fora da família Qwen | Llama 3.1 Community (condicional) |
+| Qwen3-30B-A3B-Instruct-2507 Q4_K_M | `unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF` | teto de qualidade offline/batch residente | Apache-2.0 |
+
+## Como rodar
+
+```bash
+# testes unitários (sem modelo)
+cd agente && python3 -m unittest test_agente -v && cd ..
+
+# indexar os runbooks de exemplo (gera agente/indice-runbooks.json)
+cd agente && python3 rag.py indexar && cd ..
+
+# triagem de um alerta sintético
+cd agente
+python3 agente.py triagem --alerta "DiskUsageHigh host=fila-legado-01 uso=94% crescimento=2GB/h processo=java logs de aplicacao"
+
+# Q&A sobre runbooks (responde só com trechos citados ou declara que não sabe)
+python3 agente.py perguntar "o que fazer quando o disco enche?"
+
+# rascunho de post-mortem a partir da timeline sintética
+python3 postmortem.py --arquivo incidentes/exemplo-disco.json
+cd ..
+
+# eval fixo completo (compara com eval/baseline.json; regressão sai com código 1)
+python3 eval/eval_fixo.py --modelos Qwen3-1.7B-Q4_K_M.gguf
+```
+
+O agente sobe o motor em loopback automaticamente e o encerra ao sair
+(`--manter-servidor` deixa no ar). Para subir manualmente:
+`scripts/subir-beebit.sh`. **Não exponha fora de loopback** sem
+`--api-key` e uma decisão explícita de segurança.
+
+Trocar o corpus: substitua os arquivos de `runbooks-exemplo/` (ou aponte
+`RUNBOOKS_DIR=/caminho`) e rode `rag.py indexar` de novo — o índice tem
+hash do corpus e se invalida sozinho quando um runbook muda.
+
+## Estrutura
+
+```
+beebit-sre-agent/
+├── agente/            # triagem JSON, RAG, post-mortem, testes, exemplos sintéticos
+├── eval/              # suítes v1 e v2 (casos congelados), baseline, resultados fechados
+├── runbooks-exemplo/  # corpus sintético (8 runbooks)
+├── docs/              # relatório da PoC, validações ARM/MoE/Llama, eval v2, modelos
+├── scripts/           # download de modelos c/ SHA-256, subida local
+├── beebit/            # (local, ignorado) binário do motor + models/*.gguf
+└── LICENSE            # MIT (artefatos deste repo)
+```
+
+## Resultados medidos
+
+VM x86_64 (8 vCPU EPYC AVX2, 4 threads) — eval fixo v1:
+
+| Modelo | Nota | s/caso |
+|---|---:|---:|
+| **Qwen3-1.7B Q4_K_M** | **35/35** | 6,7 |
+| Llama-3.2-3B Q4_K_M | 34/35 | 11,8 |
+| Qwen3-0.6B Q4_K_M | 33/35 | 3,9 |
+| Qwen2.5-1.5B Q4_K_M | 32/35 | 8,7 |
+
+VM ARM (4 vCPU Neoverse N1, 4 threads) — mesma suíte, mesmo arquivo:
+
+| Modelo | Nota | s/caso | pp512/tg128 tok/s |
+|---|---:|---:|---:|
+| Qwen3-1.7B Q4_K_M | **35/35** | 28,6 | 17,4 / 17,8 |
+| Qwen3-4B-Instruct-2507 Q4_K_M | **35/35** | 75,0 | 6,8 / 7,7 |
+| Qwen2.5-Coder-7B-Instruct Q4_K_M | 33/35 | 89,7 | 4,4 / 4,5 |
+| Llama-3.1-8B-Instruct Q4_K_M | 34/35 | 98,3 | 4,05 / 4,12 |
+| Qwen3-30B-A3B-Instruct-2507 Q4_K_M (MoE) | **35/35** | 224,5* | 4,50 / 8,08 |
+
+\* s/caso do MoE inclui ~161 s de recarga a cada troca chat↔embedding no
+mesmo servidor; residente, sem troca, a geração em si fica ≈ 64 s/caso
+(derivado). O MoE roda inteiro em RAM (RSS máx. 19.313 MiB), mas prompt
+longo com ctx 8192 é inviável nesta VM (3.012 tokens → TTFT de 1.140 s).
+Detalhes em [`docs/validacao-arm-moe-llama.md`](docs/validacao-arm-moe-llama.md).
+
+Embedding ampliado (24 consultas dentro + 4 fora de escopo): **24/24 top1
+nos dois** (0.6B e 4B, inclusive 4B truncado MRL para 1024 dims); o 4B
+separa melhor dentro/fora (margem 0,290 × 0,208) custando 6,7× por
+embedding — para o corpus atual, o 0.6B basta.
+
+Eval v2 difícil (20 casos, regra de desempate pré-registrada): **empate
+50/60 × 50/60** entre 1.7B e 4B. O 4B é melhor onde responde (50/54 ×
+44/54 excluindo os longos, resistiu aos prompt injections), mas estourou
+o timeout de 300 s nos 2 casos de contexto longo; o 1.7B caiu num
+injection de disco. Veredito: 1.7B segue padrão de triagem nesta VM por
+latência/RAM, 4B como escalonamento de prompt curto/médio. Detalhes em
+[`docs/eval-v2-desempate.md`](docs/eval-v2-desempate.md).
+
+Qualidade é portável entre arquiteturas (mesma nota, mesmo top1 de RAG);
+latência não — o prefill ARM sem dotprod/i8mm é 8,8× mais lento. JSON
+válido na 1ª tentativa em todos os casos medidos. Detalhes, limites e
+resultados negativos nos relatórios em `docs/` e nos JSONs em
+`eval/resultados/`.
+
+## Limites honestos
+
+- Corpus e casos são sintéticos; qualidade com runbooks/alertas reais
+  ainda não foi medida.
+- A nota automática é grossa (schema/severidade/termo de causa); o eval v1
+  satura em 35/35 e o v2 empatou 1.7B × 4B — qualidade fina entre modelos
+  próximos continua sem desempate neste corpus sintético.
+- Prompt injection em log derrubou o modelo padrão (1.7B) num caso do
+  eval v2: mitigação é no pipeline (sanitizar log, severidade mínima
+  determinística por sinal duro), ainda não implementada aqui.
+- Guardrail de prompt não é garantia — o modelo já sugeriu mutação apesar
+  da instrução contrária. A contenção real é arquitetural: sem ferramenta
+  de escrita, ele não executa nada.
+- O motor é um projeto jovem; a API compatível com OpenAI reduz o custo
+  de trocar de motor se a manutenção falhar.
+
+## Licença
+
+MIT para os artefatos deste repositório (código do agente, eval, runbooks
+de exemplo, scripts e documentação) — ver [`LICENSE`](LICENSE). O motor
+BeeBit (AGPL-3.0) e os modelos GGUF (licenças próprias) são de terceiros
+e não são redistribuídos aqui.

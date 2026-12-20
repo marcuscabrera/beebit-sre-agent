@@ -1,0 +1,116 @@
+{
+ "consultas": [
+  {
+   "consulta": "volume lotado, escrita de arquivo falhando no servidor",
+   "esperado": "runbooks/exemplo-disco-cheio.md"
+  },
+  {
+   "consulta": "espaco em disco acabando por causa de log sem rotacao",
+   "esperado": "runbooks/exemplo-disco-cheio.md"
+  },
+  {
+   "consulta": "df acima de 90 por cento e aplicacao sem gravar",
+   "esperado": "runbooks/exemplo-disco-cheio.md"
+  },
+  {
+   "consulta": "aplicacao esperando conexao livre do banco",
+   "esperado": "runbooks/exemplo-pool-conexoes.md"
+  },
+  {
+   "consulta": "hikari sem conexao disponivel, threads esperando",
+   "esperado": "runbooks/exemplo-pool-conexoes.md"
+  },
+  {
+   "consulta": "deadlock e transacao travando o pool",
+   "esperado": "runbooks/exemplo-pool-conexoes.md"
+  },
+  {
+   "consulta": "certificado vencendo e renovacao automatica falhou",
+   "esperado": "runbooks/exemplo-certificado-tls.md"
+  },
+  {
+   "consulta": "erro no desafio dns do acme para emitir certificado",
+   "esperado": "runbooks/exemplo-certificado-tls.md"
+  },
+  {
+   "consulta": "tls expirando em poucos dias, alerta de expiracao",
+   "esperado": "runbooks/exemplo-certificado-tls.md"
+  },
+  {
+   "consulta": "heap cheio, gc toda hora, pausa longa",
+   "esperado": "runbooks/exemplo-jvm-memoria.md"
+  },
+  {
+   "consulta": "outofmemory e memoria da jvm no limite",
+   "esperado": "runbooks/exemplo-jvm-memoria.md"
+  },
+  {
+   "consulta": "vazamento de memoria na aplicacao java",
+   "esperado": "runbooks/exemplo-jvm-memoria.md"
+  },
+  {
+   "consulta": "consumer parado e lag da fila subindo",
+   "esperado": "runbooks/exemplo-fila-parada.md"
+  },
+  {
+   "consulta": "mensagem venenosa travando o consumo da fila",
+   "esperado": "runbooks/exemplo-fila-parada.md"
+  },
+  {
+   "consulta": "dlq enchendo e nenhuma entrega acontecendo",
+   "esperado": "runbooks/exemplo-fila-parada.md"
+  },
+  {
+   "consulta": "nxdomain para servico interno em alguns nos",
+   "esperado": "runbooks/exemplo-dns.md"
+  },
+  {
+   "consulta": "resolucao de nome intermitente, timeout de dns",
+   "esperado": "runbooks/exemplo-dns.md"
+  },
+  {
+   "consulta": "registro dns nao propagou, servico nao encontra host",
+   "esperado": "runbooks/exemplo-dns.md"
+  },
+  {
+   "consulta": "p99 acima do slo e timeout no cliente",
+   "esperado": "runbooks/exemplo-latencia-api.md"
+  },
+  {
+   "consulta": "api lenta depois do deploy, gateway dando 504",
+   "esperado": "runbooks/exemplo-latencia-api.md"
+  },
+  {
+   "consulta": "dependencia lenta degradando o tempo de resposta",
+   "esperado": "runbooks/exemplo-latencia-api.md"
+  },
+  {
+   "consulta": "backup da noite falhou e snapshot esta velho",
+   "esperado": "runbooks/exemplo-backup-falhou.md"
+  },
+  {
+   "consulta": "destino do backup sem espaco para novo snapshot",
+   "esperado": "runbooks/exemplo-backup-falhou.md"
+  },
+  {
+   "consulta": "credencial do job de backup expirou",
+   "esperado": "runbooks/exemplo-backup-falhou.md"
+  },
+  {
+   "consulta": "receita de bolo de cenoura com cobertura",
+   "esperado": null
+  },
+  {
+   "consulta": "previsao do tempo para o fim de semana na praia",
+   "esperado": null
+  },
+  {
+   "consulta": "cotacao do dolar comercial hoje",
+   "esperado": null
+  },
+  {
+   "consulta": "letra da musica de abertura do desenho",
+   "esperado": null
+  }
+ ]
+}

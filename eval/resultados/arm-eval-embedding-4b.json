@@ -1,0 +1,227 @@
+{
+ "modelo": "Qwen3-Embedding-4B-Q4_K_M.gguf",
+ "dimensao": 2560,
+ "chunks": 8,
+ "embed_segundos_medio": 9.53,
+ "embed_chamadas": 18,
+ "completo": {
+  "casos": 8,
+  "top1": 7,
+  "cosseno_dentro": [
+   0.6576,
+   0.7306,
+   0.6293,
+   0.5587,
+   0.8125,
+   0.626,
+   0.7149,
+   0.68
+  ],
+  "cosseno_fora_de_escopo": [
+   0.2817,
+   0.2842
+  ],
+  "registros": [
+   {
+    "consulta": "armazenamento esgotado, aplicacao nao consegue gravar arquivos",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.6576,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5581,
+    "ok": true
+   },
+   {
+    "consulta": "transacoes esperando conexao, banco recusando novas sessoes",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7306,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5165,
+    "ok": true
+   },
+   {
+    "consulta": "cadeia de confianca vence esta semana e a emissao automatica quebrou",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.6293,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5117,
+    "ok": true
+   },
+   {
+    "consulta": "coletor de lixo rodando sem parar e o servico cada vez mais lento",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.5587,
+    "top2": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top2": 0.5171,
+    "ok": false
+   },
+   {
+    "consulta": "mensagens acumulando sem ninguem consumir, entregas paradas",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.8125,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5245,
+    "ok": true
+   },
+   {
+    "consulta": "nome do servico nao resolve em alguns nos, erro intermitente",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.626,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5467,
+    "ok": true
+   },
+   {
+    "consulta": "respostas demorando muito, cliente estourando o tempo limite",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7149,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5716,
+    "ok": true
+   },
+   {
+    "consulta": "copia de seguranca da noite nao completou, ultimo snapshot velho",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.68,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.4624,
+    "ok": true
+   },
+   {
+    "consulta": "receita de bolo de cenoura com cobertura de chocolate",
+    "esperado": null,
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.2817,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.2686,
+    "ok": null
+   },
+   {
+    "consulta": "previsao de ondas para surfar no fim de semana",
+    "esperado": null,
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.2842,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.2791,
+    "ok": null
+   }
+  ]
+ },
+ "mrl_1024": {
+  "casos": 8,
+  "top1": 7,
+  "cosseno_dentro": [
+   0.6671,
+   0.7506,
+   0.6783,
+   0.574,
+   0.8217,
+   0.6464,
+   0.7311,
+   0.7237
+  ],
+  "cosseno_fora_de_escopo": [
+   0.288,
+   0.3116
+  ],
+  "registros": [
+   {
+    "consulta": "armazenamento esgotado, aplicacao nao consegue gravar arquivos",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.6671,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5904,
+    "ok": true
+   },
+   {
+    "consulta": "transacoes esperando conexao, banco recusando novas sessoes",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7506,
+    "top2": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top2": 0.5485,
+    "ok": true
+   },
+   {
+    "consulta": "cadeia de confianca vence esta semana e a emissao automatica quebrou",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.6783,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5515,
+    "ok": true
+   },
+   {
+    "consulta": "coletor de lixo rodando sem parar e o servico cada vez mais lento",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.574,
+    "top2": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top2": 0.5706,
+    "ok": false
+   },
+   {
+    "consulta": "mensagens acumulando sem ninguem consumir, entregas paradas",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.8217,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5682,
+    "ok": true
+   },
+   {
+    "consulta": "nome do servico nao resolve em alguns nos, erro intermitente",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.6464,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5524,
+    "ok": true
+   },
+   {
+    "consulta": "respostas demorando muito, cliente estourando o tempo limite",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7311,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.608,
+    "ok": true
+   },
+   {
+    "consulta": "copia de seguranca da noite nao completou, ultimo snapshot velho",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.7237,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5022,
+    "ok": true
+   },
+   {
+    "consulta": "receita de bolo de cenoura com cobertura de chocolate",
+    "esperado": null,
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.288,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.2757,
+    "ok": null
+   },
+   {
+    "consulta": "previsao de ondas para surfar no fim de semana",
+    "esperado": null,
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.3116,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.2883,
+    "ok": null
+   }
+  ]
+ }
+}

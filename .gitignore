@@ -1,0 +1,17 @@
+# Motor e modelos: baixados localmente, nunca versionados
+beebit/
+models/
+*.gguf
+
+# Índices e logs gerados em runtime
+agente/indice-runbooks.json
+agente/logs/*.log
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Resultados brutos grandes (os JSONs fechados em eval/resultados/ são versionados)
+eval/resultados/*.tmp

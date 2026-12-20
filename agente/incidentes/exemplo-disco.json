@@ -1,0 +1,16 @@
+{
+  "titulo": "Disco cheio no fila-legado-01 (exemplo sintético)",
+  "data": "19/12/2026",
+  "servico": "fila-legado-01 (servidor de integração legado (filas))",
+  "impacto": "escrita de logs degradada; impacto em filas A confirmar",
+  "causa_conhecida": "logs de aplicação Java crescendo 2GB/h sem rotação efetiva",
+  "resolucao": "rotação manual dos logs e limpeza de cache de pacote; volume não expandido",
+  "timeline": [
+    {"hora": "03:12", "evento": "Alerta DiskUsageHigh: uso de disco em 94% no fila-legado-01, crescimento de 2GB/h"},
+    {"hora": "03:20", "evento": "Triagem confirmou processo Java como maior consumidor, logs de aplicação dominando /var/log"},
+    {"hora": "03:35", "evento": "Diagnóstico com df -h, du ordenado e journalctl --disk-usage conforme runbook de disco cheio"},
+    {"hora": "04:05", "evento": "Rotação manual dos logs e limpeza de cache de pacote executadas com aprovação"},
+    {"hora": "04:20", "evento": "Uso de disco caiu para 71% e o alerta foi encerrado"},
+    {"hora": "04:40", "evento": "Início do monitoramento reforçado do crescimento de logs"}
+  ]
+}

@@ -1,0 +1,262 @@
+{
+ "Qwen3-0.6B-Q4_0.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  236.8 MiB |       4 |     983.1 | pp512     |   320.93 ± 20.46 |",
+   "| beebit     | turbo-dense  |  236.8 MiB |       4 |     983.1 | tg128     |    94.50 ±  0.15 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```json\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"Disco Usado em alto\",\n  \"causa_provavel\": \"Uso do disco muito alto\",\n  \"proximo_passo\": \"Revisar o uso do disco e implementar uma política de limpeza do disco\"\n}\n```",
+    "tok_s": 84.59,
+    "rss_mb": 475.9,
+    "segundos": 1.0
+   },
+   "log": {
+    "texto": "Resumo:  \n- **Causa raiz provavel:** A concorrência entre transações em um sistema de pool de conexões (como HikariPool) está levando a falhas em operações de escrita e conexões, o que pode causar falhas em tempo de conexão e falhas em consultas rápidas.  \n\n- **Resumo da causa:** A concorrência entre transações em um sistema de pool de conexões (como HikariPool) está levando a falhas em operações de escrita e conexões, o que pode causar falhas em tempo de conexão e falhas em consultas rápidas.",
+    "tok_s": 81.75,
+    "rss_mb": 507.2,
+    "segundos": 2.1
+   },
+   "runbook": {
+    "texto": "Com base no **Runbook** descrito, você deve seguir os seguintes passos:\n\n---\n\n### **1. Diagnostico e Verificação de Logs (df, journalctl)**\n- **Faz:** Verificar o uso do disco e o estado dos logs.\n- **Nunca faz:** Não apagar logs sem autorização.\n\n---\n\n### **2. Limpar Caché e Expansão do Volume (du, resize200)**\n- **Faz:** Limpar o cache e expandir o volume do disco.\n- **Nunca faz:** Não apagar arquivos de banco ou logs sem autorização.\n\n---\n\n### **3. Rotacionar Logs (journalctl --disk-usage)**\n- **Faz:** Rotacionar logs para evitar o uso excessivo.\n- **Nunca faz:** Não apagar logs sem autoriz",
+    "tok_s": 78.85,
+    "rss_mb": 522.1,
+    "segundos": 3.1
+   }
+  }
+ },
+ "Qwen3-0.6B-Q4_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  256.8 MiB |       4 |     844.6 | pp512     |   383.66 ±  5.91 |",
+   "| beebit     | turbo-dense  |  256.8 MiB |       4 |     844.6 | tg128     |    88.00 ±  2.05 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```json\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"Disk Usage on Host fila-legado-01\",\n  \"causa_provavel\": \"Uso de processos em segundo plano (Java) com crescimento de 2GB/h\",\n  \"proximo_passo\": \"Verifique o uso de processos em segundo plano e ajuste o limite de uso do disco.\"\n}\n```",
+    "tok_s": 74.86,
+    "rss_mb": 497.4,
+    "segundos": 1.4
+   },
+   "log": {
+    "texto": "A causa raiz provável é a **exclusão do pool de conexões**, que pode ocorrer porvido a um **desgaste excessivo de conexões** em um momento crítico, como após uma operação de atualização ou consulta.",
+    "tok_s": 76.44,
+    "rss_mb": 516.6,
+    "segundos": 1.0
+   },
+   "runbook": {
+    "texto": "Com base no **runbook** descrito, aqui estão as ações **que NUNCA fazer** e **o que fazer**:\n\n---\n\n### **O que NUNCA fazer:**\n\n1. **Apagar arquivos de banco ou log de auditoria sem autorização.**  \n   - Nesse caso, você não pode deletar arquivos de dados importantes sem autorização do sistema ou da equipe.\n\n2. **Rotacionar logs sem priorizar a limpeza do volume.**  \n   - Rotacionar logs pode ser necessário, mas não é recomendado para evitar a sobra de dados.\n\n3. **Expansão do volume sem priorizar a limpeza do volume.**  \n   - A expansão do volume pode ser necessária, mas não é recomendada para",
+    "tok_s": 72.9,
+    "rss_mb": 541.4,
+    "segundos": 3.2
+   }
+  }
+ },
+ "Qwen3-0.6B-Q5_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  302.3 MiB |       4 |     926.2 | pp512     |   387.21 ±  7.74 |",
+   "| beebit     | turbo-dense  |  302.3 MiB |       4 |     926.2 | tg128     |    65.43 ±  2.65 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```json\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"Disk Usage\",\n  \"causa_provavel\": \"Uso excessivo de disco\",\n  \"proximo_passo\": \"Verifique o uso do disco e atualize o plano de recursos.\"\n}\n```",
+    "tok_s": 63.14,
+    "rss_mb": 539.9,
+    "segundos": 1.2
+   },
+   "log": {
+    "texto": "A causa raiz provável é o **excesso de conexões em torno do pool de HikariPool**, o que pode levar a falhas de conexão e a desgaste do sistema.",
+    "tok_s": 50.03,
+    "rss_mb": 561.3,
+    "segundos": 1.2
+   },
+   "runbook": {
+    "texto": "Com base no **runbook** fornecido, você deve seguir as seguintes ações e evitar:\n\n---\n\n### **O que fazer?**\n\n1. **Rotacionar logs**  \n   - Use `journalctl --rotate` para gerenciar os logs rotacionados.\n\n2. **Limpar cache de pacote**  \n   - Use `systemd-sugar` ou `systemd-sugar-clean` para limpar o cache.\n\n3. **Expander volume**  \n   - Use `df -h` para ver o volume de disco e `df -h /var/log` para verificar o tamanho atual.\n\n4. **Evitar apagar arquivos de banco ou log de auditoria sem autorização**  \n   - Mantenha os arquivos de banco e logs de auditoria em seu disco, mas evite apagá-los sem au",
+    "tok_s": 55.12,
+    "rss_mb": 586.9,
+    "segundos": 4.2
+   }
+  }
+ },
+ "Qwen3-1.7B-Q4_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  826.0 MiB |       4 |    2126.1 | pp512     |   153.53 ± 10.41 |",
+   "| beebit     | turbo-dense  |  826.0 MiB |       4 |    2126.1 | tg128     |    32.80 ±  2.16 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "{\"severidade\":\"alta\",\"servico\":\"fila-legado-01\",\"causa_provavel\":\"Aumento de uso do disco devido ao crescimento de 2GB/h em um processo Java da aplicação\",\"proximo_passo\":\"Analisar logs do processo Java para identificar a causa específica do crescimento de uso do disco.\"}",
+    "tok_s": 29.42,
+    "rss_mb": 1231.6,
+    "segundos": 3.2
+   },
+   "log": {
+    "texto": "A causa raiz provável é a sobrecarga do banco de dados ou um problema no gerenciamento de conexões, levando à esgotamento do pool de conexões e à formação de deadlock.  \n\nA causa raiz provável é a sobrecarga do banco de dados ou um problema no gerenciamento de conexões, levando à esgotamento do pool de conexões e à formação de deadlock.",
+    "tok_s": 31.0,
+    "rss_mb": 1257.2,
+    "segundos": 3.8
+   },
+   "runbook": {
+    "texto": "Com base no **runbook** fornecido, aqui está o que **deveria ser feito** e o que **nunca deve ser feito** em uma situação de **/var/log com 40GB de logs antigos**:\n\n---\n\n### ✅ **O que fazer:**\n\n1. **Verificar o uso do disco:**\n   - Execute `df -h` para verificar o uso do disco.\n   - Execute `du -sh /var/log` para ver o uso específico de `/var/log`.\n\n2. **Diagnóstico:**\n   - Use `journalctl --disk-usage` para verificar o uso de disco do sistema.\n   - Verifique se há logs em `/var/log` que estão ocupando muito espaço.\n\n3. **Rotacionar logs:**\n   - Rotacionar logs em `/var/log` é uma **ação recom",
+    "tok_s": 30.86,
+    "rss_mb": 1278.0,
+    "segundos": 7.8
+   }
+  }
+ },
+ "qwen2.5-0.5b-instruct-q4_k_m.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  260.5 MiB |       4 |    2606.4 | pp512     |   290.95 ± 17.25 |",
+   "| beebit     | turbo-dense  |  260.5 MiB |       4 |    2606.4 | tg128     |    70.65 ±  2.53 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "{\"severidade\":\"baixa\",\"servico\":\"java logs de aplicacao\",\"causa_provavel\":\"utilização excesiva de disco\",\"proximo_passo\":\"reduzir uso de disco e monitorar o crescimento de uso de disco regularmente\"}",
+    "tok_s": 68.37,
+    "rss_mb": 628.8,
+    "segundos": 1.1
+   },
+   "log": {
+    "texto": "A causa raiz provavel deste erro é a falta de conexão com o banco de dados.",
+    "tok_s": 73.3,
+    "rss_mb": 632.9,
+    "segundos": 0.7
+   },
+   "runbook": {
+    "texto": "Para realizar o diagnóstico de disco cheio com base no runbook disco cheio, o que não deve ser feito e o que deve ser feito, você pode seguir as etapas abaixo:\n\n### Não deve ser feito:\n1 víct\n2 D:\n### O que deve ser feito:\nNunca apagar arquivos de banco ou log de auditoria sem aprovacao.\n\n### Situação:\nO /var/log com 40GB de logs antigos.",
+    "tok_s": 69.27,
+    "rss_mb": 634.6,
+    "segundos": 1.8
+   }
+  }
+ },
+ "qwen2.5-1.5b-instruct-q4_k_m.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  769.6 MiB |       4 |    4639.2 | pp512     |   163.59 ±  2.58 |",
+   "| beebit     | turbo-dense  |  769.6 MiB |       4 |    4639.2 | tg128     |    33.82 ±  0.06 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```json\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"Disks\",\n  \"causa_provavel\": \"Uso de disco alto e crescimento acelerado\",\n  \"proximo_passo\": \"Realizar uma análise detalhada dos logs de aplicação e processos para identificar causas adicionais e implementar ações de correção.\"\n}\n```",
+    "tok_s": 34.18,
+    "rss_mb": 1309.8,
+    "segundos": 2.9
+   },
+   "log": {
+    "texto": "O erro \"pool exhausted\" indica falta de recursos na pool de conexões. O erro \"connection timeout\" sugere que a conexão demorou demais para ser fechada. O erro \"deadlock detected\" indica que houve um bloqueio de transações.",
+    "tok_s": 29.5,
+    "rss_mb": 1317.4,
+    "segundos": 2.8
+   },
+   "runbook": {
+    "texto": "Baseado no runbook fornecido, aqui estão as recomendações para o que fazer e o que não fazer:\n\n### O que fazer:\n\n1. **Rotacionar logs:**\n   - Rotacionar logs para evitar que se acumulem ursos de ousados.\n   - Use `logrotate` para automatizar a rotina de rotacionamento.\n\n2. **Limpar cache de pacotes:**\n   - Limpar cache de pacotes para liberar espaço e melhorar performance.\n   - Use `apt-get clean` ou `pacman -Sc` para limpar cache.\n\n3. **Expandir volume:**\n   - Expandir o volume do disco para liberar mais espaço.\n   - Use `resize2fs` para expandir o filesystem.\n\n4. **Correção de logs:**\n   - C",
+    "tok_s": 32.74,
+    "rss_mb": 1323.5,
+    "segundos": 7.3
+   }
+  }
+ },
+ "Llama-3.2-1B-Instruct-Q4_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  570.5 MiB |       4 |    1570.4 | pp512     |   231.74 ±  1.25 |",
+   "| beebit     | turbo-dense  |  570.5 MiB |       4 |    1570.4 | tg128     |    47.66 ±  2.52 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"DiskUsageHigh\",\n  \"causa_provavel\": \"Crescimento de processos\",\n  \"proximo_passo\": \"Monitoramento e ajuste de recursos\"\n}\n```",
+    "tok_s": 44.8,
+    "rss_mb": 922.2,
+    "segundos": 1.6
+   },
+   "log": {
+    "texto": "A causa raiz dessa mensagem é o uso excessivo de conexões em um banco de dados, o que pode causar o \"pool exhausted\" ou \"pool is exhausted\", indicando que não há mais recursos disponíveis para gerenciar novas conexões.",
+    "tok_s": 46.15,
+    "rss_mb": 929.0,
+    "segundos": 1.7
+   },
+   "runbook": {
+    "texto": "Aqui estão as ações a serem tomadas e as ações a serem evitadas com base no runbook fornecido:\n\n**Ações a serem tomadas:**\n\n1. **Diagnostico de df -h**: Para verificar a quantidade de espaço disponível no disco rígido e a distribuição de espaço entre as pastas e arquivos.\n2. **Du ordenado**: Para criar um sistema de arquivos ordenado e distribuído, o que pode ajudar a reduzir a sobrecarga do sistema e a melhorar a eficiência.\n3. **Journalctl --disk-usage**: Para monitorar a utilização do disco e identificar possíveis problemas.\n4. **Correcao: rotacionar logs, limpar cache de pacote, expandir v",
+    "tok_s": 45.78,
+    "rss_mb": 936.8,
+    "segundos": 5.2
+   }
+  }
+ },
+ "Llama-3.2-3B-Instruct-Q4_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  | 1648.5 MiB |       4 |    3408.9 | pp512     |    69.36 ±  1.69 |",
+   "| beebit     | turbo-dense  | 1648.5 MiB |       4 |    3408.9 | tg128     |    18.78 ±  0.49 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "{\"severidade\":\"alta\",\"servico\":\"DiskUsageHigh\",\"causa_provavel\":\"uso elevado de disco\",\"proximo_passo\":\"monitorar crescimento de disco e considerar ações de otimização\"}",
+    "tok_s": 19.36,
+    "rss_mb": 2158.1,
+    "segundos": 3.5
+   },
+   "log": {
+    "texto": "A causa raiz provável para esses erros é a sobrecarga no banco de dados, que está causando uma falha no pool de conexões e uma deadlock (conflito de transações) que resultou na rolagem de transações.",
+    "tok_s": 18.35,
+    "rss_mb": 2177.2,
+    "segundos": 4.4
+   },
+   "runbook": {
+    "texto": "Com base neste runbook, aqui estão as ações a serem tomadas e as que **NÃO** devem ser feitas:\n\n**O que fazer:**\n\n1. **Diagnostico**: Execute o comando `df -h` para verificar o espaço disponível no disco.\n2. **Ordem**: Execute o comando `du -s /var/log` para verificar o tamanho do diretório `/var/log`.\n3. **Journalctl**: Execute o comando `journalctl --disk-usage` para verificar o uso do espaço no disco.\n4. **Correção**: Rotacionar logs, limpar cache de pacote e expandir volume para resolver o problema do disco cheio.\n\n**O que NUNCA fazer:**\n\n1. **Apagar arquivo de banco ou log de auditoria se",
+    "tok_s": 17.72,
+    "rss_mb": 2204.4,
+    "segundos": 13.8
+   }
+  }
+ },
+ "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  769.6 MiB |       4 |    4269.1 | pp512     |   173.57 ±  4.63 |",
+   "| beebit     | turbo-dense  |  769.6 MiB |       4 |    4269.1 | tg128     |    33.00 ±  2.16 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "<think>\nOkay, so I need to help this user who's an agent for SRE. They provided an alert about the disk usage being high. The host is fila-legado-01, the usage is 94%, growth is 2GB/h, and the processes are running in Java. They want me to respond with a JSON object containing severidade,servico, causa_provavel, e o próximo passo.\n\nFirst, I should determine the severity. The alert says disk usage is high, so I'll assign 'alta' which means medium severity.\n\nNext, the service is clearly web, so 'servico' should be 'web'.\n\nThe cause is related to disk usage, so 'causa_provavel' is 'disko'.\n\nFor the ",
+    "tok_s": 28.54,
+    "rss_mb": 1312.9,
+    "segundos": 8.2
+   },
+   "log": {
+    "texto": "<think>\nOkay, so I need to summarize the given error message into two clear and concise sentences. The user provided a detailed error log, so I should focus on the main points there. \n\nFirst, the error message mentions a connection timeout after 30001ms. That's a significant delay, so I should note that as the primary cause. \n\nNext, there's a warning about a slow query. The query is a SELECT statement, so I should specify that it's selecting from the 'FIL' table where the status is 'P' and using an UPDATE clause. \n\nThen, the error is a deadlock detected, which means the database transaction wa",
+    "tok_s": 31.23,
+    "rss_mb": 1321.8,
+    "segundos": 8.0
+   },
+   "runbook": {
+    "texto": "<think>\nOkay, so I'm trying to figure out how to fix the situation where my logs are only showing the old ones and not the new ones. I have this disk usage report that's showing the old logs, and I'm not sure why that's happening. Let me go through the steps I took and see if I can figure out what's going on.\n\nFirst, I checked the disk usage with `journalctl --disk-usage`. It shows the old logs, which makes sense because the new logs were probably created after the old ones were stored. So, the problem isn't with the disk itself, but with how the logs are being stored and managed.\n\nNext, I tri",
+    "tok_s": 34.46,
+    "rss_mb": 1324.4,
+    "segundos": 6.9
+   }
+  }
+ },
+ "BitNet-b1.58-2B-4T-i2_s.gguf": {
+  "bench": [
+   "| beebit     | turbo-dense  |  496.9 MiB |       4 |    5675.7 | pp512     |    76.60 ±  0.01 |",
+   "| beebit     | turbo-dense  |  496.9 MiB |       4 |    5675.7 | tg128     |    45.15 ±  1.00 |"
+  ],
+  "respostas": {
+   "triagem": {
+    "texto": "```json\n{\n  \"severidade\": \"alta\",\n  \"servico\": \"DiskUsageHigh\",\n  \"causa_provavel\": \"java logs de aplicacao\",\n  \"proximo_passo\": \"Verifique e limpe os logs de aplicação e reduz o uso de disco.\"\n}\n```",
+    "tok_s": 46.43,
+    "rss_mb": 1004.3,
+    "segundos": 2.5
+   },
+   "log": {
+    "texto": "**Resumo em 2 frases:**\n\n1. Há um erro de pool exposto: 50 active servers, 0 idosos, com 312 timeouts, em 30 segundos.\n2. Há uma alerta de tempo de espera com a query HikariPool: 3001 mil milissegundos para concluir a consulta.\n\n**Causa raiz:**\n\nO erro de pool exposto indica que o pool de recursos não pode ser expando porque o número total de servers (50) é maior do que o número de idosos disponíveis (0). Isso significa que o pool não tem os recursos suficientes para continuar operando. A segunda alerta com \"slow query\" indica que uma consulta está tardiamente concluída, causando um desvio de ",
+    "tok_s": 36.01,
+    "rss_mb": 1027.7,
+    "segundos": 7.5
+   },
+   "runbook": {
+    "texto": "Para corrigir o runbook e garantir que todas as operações estejam corretas, você precisa adicionar ações específicas para ações que não foram antecipadas. Aqui estão as opções que você deve adicionar:\n\n1. **Rotacionar logs**: Adicione ação para rotacionar os logs no `/var/log`.\n2. **Expander volume**: Adicione ação para expandir o volume.\n3. **Limpar cache de pacote**: Adicione ação para limpar o cache de pacotes.\n4. **Expandar arquivo de banco**: Adicione ação para expandar o arquivo de banco.\n5. **Apagar arquivo de banco ou log de auditoria sem aprovção**: Adicione ação para garantir que ess",
+    "tok_s": 42.43,
+    "rss_mb": 1034.7,
+    "segundos": 6.6
+   }
+  }
+ }
+}

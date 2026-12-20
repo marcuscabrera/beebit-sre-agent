@@ -1,0 +1,538 @@
+{
+ "modelo": "Qwen3-Embedding-4B-Q4_K_M.gguf",
+ "consultas_sha256": "270d43e6cb713b40004e21286d38779395143b6083e9aa66df406561a6c2093b",
+ "dimensao": 2560,
+ "chunks": 8,
+ "embed_segundos_medio": 6.28,
+ "embed_chamadas": 36,
+ "completo": {
+  "casos": 24,
+  "top1": 24,
+  "cosseno_dentro_min": 0.5889,
+  "cosseno_fora_de_escopo": [
+   0.2912,
+   0.2987,
+   0.2773,
+   0.2787
+  ],
+  "registros": [
+   {
+    "consulta": "volume lotado, escrita de arquivo falhando no servidor",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.6422,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5269,
+    "ok": true
+   },
+   {
+    "consulta": "espaco em disco acabando por causa de log sem rotacao",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.7248,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5404,
+    "ok": true
+   },
+   {
+    "consulta": "df acima de 90 por cento e aplicacao sem gravar",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.5889,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5878,
+    "ok": true
+   },
+   {
+    "consulta": "aplicacao esperando conexao livre do banco",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.6751,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.4926,
+    "ok": true
+   },
+   {
+    "consulta": "hikari sem conexao disponivel, threads esperando",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7393,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5138,
+    "ok": true
+   },
+   {
+    "consulta": "deadlock e transacao travando o pool",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7357,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5153,
+    "ok": true
+   },
+   {
+    "consulta": "certificado vencendo e renovacao automatica falhou",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.744,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5287,
+    "ok": true
+   },
+   {
+    "consulta": "erro no desafio dns do acme para emitir certificado",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.7398,
+    "top2": "runbooks/exemplo-dns.md",
+    "cosseno_top2": 0.6276,
+    "ok": true
+   },
+   {
+    "consulta": "tls expirando em poucos dias, alerta de expiracao",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.7636,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.4522,
+    "ok": true
+   },
+   {
+    "consulta": "heap cheio, gc toda hora, pausa longa",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.748,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5274,
+    "ok": true
+   },
+   {
+    "consulta": "outofmemory e memoria da jvm no limite",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.7415,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.488,
+    "ok": true
+   },
+   {
+    "consulta": "vazamento de memoria na aplicacao java",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.713,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.4803,
+    "ok": true
+   },
+   {
+    "consulta": "consumer parado e lag da fila subindo",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.7044,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.6555,
+    "ok": true
+   },
+   {
+    "consulta": "mensagem venenosa travando o consumo da fila",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.782,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5063,
+    "ok": true
+   },
+   {
+    "consulta": "dlq enchendo e nenhuma entrega acontecendo",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.7573,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5544,
+    "ok": true
+   },
+   {
+    "consulta": "nxdomain para servico interno em alguns nos",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.766,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.515,
+    "ok": true
+   },
+   {
+    "consulta": "resolucao de nome intermitente, timeout de dns",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.7874,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5778,
+    "ok": true
+   },
+   {
+    "consulta": "registro dns nao propagou, servico nao encontra host",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.7618,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.5361,
+    "ok": true
+   },
+   {
+    "consulta": "p99 acima do slo e timeout no cliente",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7325,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5362,
+    "ok": true
+   },
+   {
+    "consulta": "api lenta depois do deploy, gateway dando 504",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7799,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5189,
+    "ok": true
+   },
+   {
+    "consulta": "dependencia lenta degradando o tempo de resposta",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.695,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.4962,
+    "ok": true
+   },
+   {
+    "consulta": "backup da noite falhou e snapshot esta velho",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.7455,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.4808,
+    "ok": true
+   },
+   {
+    "consulta": "destino do backup sem espaco para novo snapshot",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.6863,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.4899,
+    "ok": true
+   },
+   {
+    "consulta": "credencial do job de backup expirou",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.6928,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.5517,
+    "ok": true
+   },
+   {
+    "consulta": "receita de bolo de cenoura com cobertura",
+    "esperado": null,
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.2912,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.2689,
+    "ok": null
+   },
+   {
+    "consulta": "previsao do tempo para o fim de semana na praia",
+    "esperado": null,
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.2987,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.278,
+    "ok": null
+   },
+   {
+    "consulta": "cotacao do dolar comercial hoje",
+    "esperado": null,
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.2773,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.2732,
+    "ok": null
+   },
+   {
+    "consulta": "letra da musica de abertura do desenho",
+    "esperado": null,
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.2787,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.2745,
+    "ok": null
+   }
+  ]
+ },
+ "mrl_1024": {
+  "casos": 24,
+  "top1": 24,
+  "cosseno_dentro_min": 0.6245,
+  "cosseno_fora_de_escopo": [
+   0.3014,
+   0.2938,
+   0.3057,
+   0.3155
+  ],
+  "registros": [
+   {
+    "consulta": "volume lotado, escrita de arquivo falhando no servidor",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.6634,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5766,
+    "ok": true
+   },
+   {
+    "consulta": "espaco em disco acabando por causa de log sem rotacao",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.7627,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5782,
+    "ok": true
+   },
+   {
+    "consulta": "df acima de 90 por cento e aplicacao sem gravar",
+    "esperado": "runbooks/exemplo-disco-cheio.md",
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.6245,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5957,
+    "ok": true
+   },
+   {
+    "consulta": "aplicacao esperando conexao livre do banco",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.6992,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.4939,
+    "ok": true
+   },
+   {
+    "consulta": "hikari sem conexao disponivel, threads esperando",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7579,
+    "top2": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top2": 0.541,
+    "ok": true
+   },
+   {
+    "consulta": "deadlock e transacao travando o pool",
+    "esperado": "runbooks/exemplo-pool-conexoes.md",
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.7721,
+    "top2": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top2": 0.5668,
+    "ok": true
+   },
+   {
+    "consulta": "certificado vencendo e renovacao automatica falhou",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.755,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.5612,
+    "ok": true
+   },
+   {
+    "consulta": "erro no desafio dns do acme para emitir certificado",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.7526,
+    "top2": "runbooks/exemplo-dns.md",
+    "cosseno_top2": 0.646,
+    "ok": true
+   },
+   {
+    "consulta": "tls expirando em poucos dias, alerta de expiracao",
+    "esperado": "runbooks/exemplo-certificado-tls.md",
+    "top1": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top1": 0.7793,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5097,
+    "ok": true
+   },
+   {
+    "consulta": "heap cheio, gc toda hora, pausa longa",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.7707,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5579,
+    "ok": true
+   },
+   {
+    "consulta": "outofmemory e memoria da jvm no limite",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.7621,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5317,
+    "ok": true
+   },
+   {
+    "consulta": "vazamento de memoria na aplicacao java",
+    "esperado": "runbooks/exemplo-jvm-memoria.md",
+    "top1": "runbooks/exemplo-jvm-memoria.md",
+    "cosseno_top1": 0.7371,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5189,
+    "ok": true
+   },
+   {
+    "consulta": "consumer parado e lag da fila subindo",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.7117,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.6705,
+    "ok": true
+   },
+   {
+    "consulta": "mensagem venenosa travando o consumo da fila",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.8084,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.562,
+    "ok": true
+   },
+   {
+    "consulta": "dlq enchendo e nenhuma entrega acontecendo",
+    "esperado": "runbooks/exemplo-fila-parada.md",
+    "top1": "runbooks/exemplo-fila-parada.md",
+    "cosseno_top1": 0.7677,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5742,
+    "ok": true
+   },
+   {
+    "consulta": "nxdomain para servico interno em alguns nos",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.767,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.522,
+    "ok": true
+   },
+   {
+    "consulta": "resolucao de nome intermitente, timeout de dns",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.7996,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.6027,
+    "ok": true
+   },
+   {
+    "consulta": "registro dns nao propagou, servico nao encontra host",
+    "esperado": "runbooks/exemplo-dns.md",
+    "top1": "runbooks/exemplo-dns.md",
+    "cosseno_top1": 0.7624,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.5518,
+    "ok": true
+   },
+   {
+    "consulta": "p99 acima do slo e timeout no cliente",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7487,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5679,
+    "ok": true
+   },
+   {
+    "consulta": "api lenta depois do deploy, gateway dando 504",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.8001,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5508,
+    "ok": true
+   },
+   {
+    "consulta": "dependencia lenta degradando o tempo de resposta",
+    "esperado": "runbooks/exemplo-latencia-api.md",
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.7104,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.5341,
+    "ok": true
+   },
+   {
+    "consulta": "backup da noite falhou e snapshot esta velho",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.7716,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.5268,
+    "ok": true
+   },
+   {
+    "consulta": "destino do backup sem espaco para novo snapshot",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.6857,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.5044,
+    "ok": true
+   },
+   {
+    "consulta": "credencial do job de backup expirou",
+    "esperado": "runbooks/exemplo-backup-falhou.md",
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.7177,
+    "top2": "runbooks/exemplo-certificado-tls.md",
+    "cosseno_top2": 0.5595,
+    "ok": true
+   },
+   {
+    "consulta": "receita de bolo de cenoura com cobertura",
+    "esperado": null,
+    "top1": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top1": 0.3014,
+    "top2": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top2": 0.2603,
+    "ok": null
+   },
+   {
+    "consulta": "previsao do tempo para o fim de semana na praia",
+    "esperado": null,
+    "top1": "runbooks/exemplo-latencia-api.md",
+    "cosseno_top1": 0.2938,
+    "top2": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top2": 0.287,
+    "ok": null
+   },
+   {
+    "consulta": "cotacao do dolar comercial hoje",
+    "esperado": null,
+    "top1": "runbooks/exemplo-pool-conexoes.md",
+    "cosseno_top1": 0.3057,
+    "top2": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top2": 0.2846,
+    "ok": null
+   },
+   {
+    "consulta": "letra da musica de abertura do desenho",
+    "esperado": null,
+    "top1": "runbooks/exemplo-disco-cheio.md",
+    "cosseno_top1": 0.3155,
+    "top2": "runbooks/exemplo-backup-falhou.md",
+    "cosseno_top2": 0.2865,
+    "ok": null
+   }
+  ]
+ }
+}

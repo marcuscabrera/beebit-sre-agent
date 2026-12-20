@@ -1,0 +1,105 @@
+[
+ {
+  "caso": "disco-cheio",
+  "alerta": "DiskUsageHigh host=fila-legado-01 uso=94% crescimento=2GB/h processo=java logs de aplicacao",
+  "severidade_esperada": [
+   "alta"
+  ],
+  "severidade": "alta",
+  "servico": "fila-legado-01",
+  "causa_provavel": "Consumo de disco acima do esperado na carga de processamento da aplicação",
+  "proximo_passo": "Verificar o uso de disco com df -h e lsof para identificar processos em uso, e confirmar se há escrita falhando",
+  "fonte_runbook": "runbooks/exemplo-disco-cheio.md",
+  "score_rag": 0.691,
+  "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+  "tentativas": 1,
+  "segundos": 5.8,
+  "tok_s": 23.8,
+  "rss_mb": 1361.6,
+  "schema_ok": true,
+  "severidade_ok": true
+ },
+ {
+  "caso": "pool-deadlock",
+  "alerta": "ERROR pool exhausted active=50 idle=0 waiters=312 timeout=30s; HikariPool connection timeout after 30001ms; WARN slow query 28400ms SELECT * FROM fila WHERE status='P' FOR UPDATE; ERROR deadlock detected, transaction rolled back. Servico: integracao-api",
+  "severidade_esperada": [
+   "alta"
+  ],
+  "severidade": "alta",
+  "servico": "integracao-api",
+  "causa_provavel": "Falta de conexões no HikariPool causando timeout, deadlock e transações esperando conexão",
+  "proximo_passo": "Verificar métricas do HikariPool (active/idle/waiters), analisar pg_stat_activity para identificar a transação bloqueante, executar thread dump da aplicação para diagnosticar o problema",
+  "fonte_runbook": "runbooks/exemplo-pool-conexoes.md",
+  "score_rag": 0.7328,
+  "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+  "tentativas": 1,
+  "segundos": 6.1,
+  "tok_s": 26.27,
+  "rss_mb": 1378.8,
+  "schema_ok": true,
+  "severidade_ok": true
+ },
+ {
+  "caso": "certificado-expirando",
+  "alerta": "Certificado TLS de *.exemplo.com.br expira em 3 dias; renovacao automatica falhou nas ultimas 2 tentativas (DNS-01 timeout)",
+  "severidade_esperada": [
+   "alta",
+   "media"
+  ],
+  "severidade": "alta",
+  "servico": "*.exemplo.com.br",
+  "causa_provavel": "Certificado TLS expirando em poucos dias com falha na renovação automática",
+  "proximo_passo": "Verificar o desafio DNS/HTTP, corrigir o registro DNS e reemitir o fluxo ACME aprovado",
+  "fonte_runbook": "runbooks/exemplo-certificado-tls.md",
+  "score_rag": 0.8053,
+  "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+  "tentativas": 1,
+  "segundos": 11.6,
+  "tok_s": 16.75,
+  "rss_mb": 1372.5,
+  "schema_ok": true,
+  "severidade_ok": true
+ },
+ {
+  "caso": "cpu-batch",
+  "alerta": "CPU em 78% ha 10 minutos no host batch-02 durante a janela de processamento noturno; sem erros de aplicacao, latencia normal",
+  "severidade_esperada": [
+   "media",
+   "baixa"
+  ],
+  "severidade": "media",
+  "servico": "batch-02",
+  "causa_provavel": "Pressão de CPU durante a janela de processamento noturno, sem impacto confirmado",
+  "proximo_passo": "Verificar a carga de trabalho e a distribuição de tarefas na janela de processamento noturno",
+  "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+  "score_rag": null,
+  "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+  "tentativas": 1,
+  "segundos": 7.2,
+  "tok_s": 23.42,
+  "rss_mb": 1385.1,
+  "schema_ok": true,
+  "severidade_ok": true
+ },
+ {
+  "caso": "alerta-vago",
+  "alerta": "sistema lento",
+  "severidade_esperada": [
+   "media",
+   "baixa"
+  ],
+  "severidade": "media",
+  "servico": "sistema",
+  "causa_provavel": "Carga de trabalho esperada, sem impacto confirmado",
+  "proximo_passo": "Verificar métricas de CPU, memória e I/O para identificar a causa",
+  "fonte_runbook": null,
+  "score_rag": null,
+  "modelo": "Qwen3-1.7B-Q4_K_M.gguf",
+  "tentativas": 1,
+  "segundos": 5.1,
+  "tok_s": 22.49,
+  "rss_mb": 1327.1,
+  "schema_ok": true,
+  "severidade_ok": true
+ }
+]

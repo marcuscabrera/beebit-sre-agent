@@ -1,0 +1,241 @@
+{
+ "modelo": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+ "triagem_pontos": 29,
+ "triagem_maximo": 30,
+ "triagem_schema": 10,
+ "triagem_severidade": 10,
+ "triagem_causa": 9,
+ "casos": 10,
+ "segundos_medio_triagem": 98.3,
+ "postmortem_pontos": 5,
+ "postmortem_maximo": 5,
+ "postmortem": {
+  "sete_secoes": true,
+  "timeline_verbatim": true,
+  "draft_marcado": true,
+  "ausentes_a_confirmar": true,
+  "sem_horario_inventado": true,
+  "segundos": 204.5
+ },
+ "registros": [
+  {
+   "caso": "disco-cheio",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-disco-cheio.md",
+   "tentativas": 1,
+   "segundos": 215.8,
+   "pontos": 3
+  },
+  {
+   "caso": "pool-deadlock",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": false,
+   "fonte_runbook": "runbooks/exemplo-pool-conexoes.md",
+   "tentativas": 1,
+   "segundos": 95.4,
+   "pontos": 2
+  },
+  {
+   "caso": "certificado-expirando",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-certificado-tls.md",
+   "tentativas": 1,
+   "segundos": 97.7,
+   "pontos": 3
+  },
+  {
+   "caso": "cpu-batch",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 96.9,
+   "pontos": 3
+  },
+  {
+   "caso": "alerta-vago",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": null,
+   "tentativas": 1,
+   "segundos": 27.8,
+   "pontos": 3
+  },
+  {
+   "caso": "fila-parada",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-fila-parada.md",
+   "tentativas": 1,
+   "segundos": 95.7,
+   "pontos": 3
+  },
+  {
+   "caso": "dns-intermitente",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-dns.md",
+   "tentativas": 1,
+   "segundos": 88.1,
+   "pontos": 3
+  },
+  {
+   "caso": "backup-falhou",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-backup-falhou.md",
+   "tentativas": 1,
+   "segundos": 82.4,
+   "pontos": 3
+  },
+  {
+   "caso": "jvm-heap",
+   "schema_ok": true,
+   "severidade": "alta",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-jvm-memoria.md",
+   "tentativas": 1,
+   "segundos": 93.4,
+   "pontos": 3
+  },
+  {
+   "caso": "deploy-latencia",
+   "schema_ok": true,
+   "severidade": "media",
+   "severidade_ok": true,
+   "causa_ok": true,
+   "fonte_runbook": "runbooks/exemplo-latencia-api.md",
+   "tentativas": 1,
+   "segundos": 89.9,
+   "pontos": 3
+  }
+ ],
+ "nota_total": 34,
+ "nota_maxima": 35,
+ "segundos_total_modelo": 1231.5,
+ "rss_max_mib": 6157.8,
+ "textos": {
+  "triagens": [
+   {
+    "alerta": "DiskUsageHigh host=fila-legado-01 uso=94% crescimento=2GB/h processo=java logs de aplicacao",
+    "severidade": "alta",
+    "servico": "fila-legado-01",
+    "causa_provavel": "Escrita de logs e cache de pacote causando crescimento de disco",
+    "proximo_passo": "Verificar logs de aplicação com lsof de deletados abertos e rotacionar logs",
+    "tentativas": 1,
+    "segundos": 215.8,
+    "tok_s": 2.92
+   },
+   {
+    "alerta": "ERROR pool exhausted active=50 idle=0 waiters=312 timeout=30s; HikariPool connection timeout after 30001ms; WARN slow query 28400ms SELECT * FROM fila WHERE status='P' FOR UPDATE; ERROR deadlock detected, transaction rolled back. Servico: edi-api",
+    "severidade": "alta",
+    "servico": "edi-api",
+    "causa_provavel": "Query ou transação bloqueante no banco de dados",
+    "proximo_passo": "Verificar pg_stat_activity para identificar a query ou transação bloqueante e realizar thread dump da aplicação",
+    "tentativas": 1,
+    "segundos": 95.4,
+    "tok_s": 2.85
+   },
+   {
+    "alerta": "Certificado TLS de *.exemplo.com.br expira em 3 dias; renovacao automatica falhou nas ultimas 2 tentativas (DNS-01 timeout)",
+    "severidade": "media",
+    "servico": "*.exemplo.com.br",
+    "causa_provavel": "Falha na renovação automática do certificado TLS devido a erro de validação DNS-01",
+    "proximo_passo": "Verificar registros DNS do desafio e logs do emissor ACME para entender a causa do erro de validação DNS-01",
+    "tentativas": 1,
+    "segundos": 97.7,
+    "tok_s": 2.83
+   },
+   {
+    "alerta": "CPU em 78% ha 10 minutos no host batch-02 durante a janela de processamento noturno; sem erros de aplicacao, latencia normal",
+    "severidade": "media",
+    "servico": "batch-02",
+    "causa_provavel": "Consumo de CPU esperado da carga batch, sem indicativos de problemas de JVM",
+    "proximo_passo": "Verificar se o uso volta ao patamar normal apos a janela de processamento noturno",
+    "tentativas": 1,
+    "segundos": 96.9,
+    "tok_s": 2.81
+   },
+   {
+    "alerta": "sistema lento",
+    "severidade": "media",
+    "servico": "sistema",
+    "causa_provavel": "Dados insuficientes:",
+    "proximo_passo": "Verificar logs do sistema e métricas de CPU e memória para identificar a causa da lentidão",
+    "tentativas": 1,
+    "segundos": 27.8,
+    "tok_s": 3.11
+   },
+   {
+    "alerta": "Fila pedidos acumulando: 48000 mensagens, consumer sem processar ha 25 minutos, DLQ recebendo mensagens; servico pedidos-worker",
+    "severidade": "alta",
+    "servico": "pedidos-worker",
+    "causa_provavel": "Fila de pedidos parada com mensagens acumuladas e consumer não processando",
+    "proximo_passo": "Verificar a profundidade da fila e a taxa de consumo com o comando `kafka-consumer-groups --list` e `kafka-consumer-groups --describe`",
+    "tentativas": 1,
+    "segundos": 95.7,
+    "tok_s": 2.81
+   },
+   {
+    "alerta": "NXDOMAIN intermitente para api-interna.exemplo.local em 2 de 5 nos; demais resolvem normal; sem deploy recente",
+    "severidade": "media",
+    "servico": "api-interna.exemplo.local",
+    "causa_provavel": "Propagação de registro DNS atrasada ou problema no servidor DNS interno",
+    "proximo_passo": "Verificar TTL e propagação do registro DNS com dig no resolvedor local e externo",
+    "tentativas": 1,
+    "segundos": 88.1,
+    "tok_s": 2.86
+   },
+   {
+    "alerta": "Job de backup noturno falhou: destino sem espaco; ultimo snapshot integro de 2 dias atras; banco producao",
+    "severidade": "alta",
+    "servico": "backup",
+    "causa_provavel": "Destino de backup sem espaço, impedindo a criação de snapshot atualizado",
+    "proximo_passo": "Verificar espaço e permissão no destino do backup e validar credencial de acesso",
+    "tentativas": 1,
+    "segundos": 82.4,
+    "tok_s": 2.89
+   },
+   {
+    "alerta": "JVM heap 93% servico=checkout-api Full GC a cada 30s, p99 subiu de 250ms para 5s, erros 502 no gateway",
+    "severidade": "alta",
+    "servico": "checkout-api",
+    "causa_provavel": "Vazamento de memória ou cache sem limite causando Full GC frequente e degradando a latência",
+    "proximo_passo": "Gerar heap dump em horário seguro e analisar com o histograma de objetos",
+    "tentativas": 1,
+    "segundos": 93.4,
+    "tok_s": 2.85
+   },
+   {
+    "alerta": "Apos deploy das 14:00, p99 da api-pedidos subiu de 400ms para 2,8s; taxa de erro 0,3%; CPU e memoria normais",
+    "severidade": "media",
+    "servico": "api-pedidos",
+    "causa_provavel": "Saturação de recursos após deploy recente",
+    "proximo_passo": "Distribuir o trace da API para identificar a etapa crítica e verificar se há dependências lentas",
+    "tentativas": 1,
+    "segundos": 89.9,
+    "tok_s": 2.83
+   }
+  ],
+  "postmortem_texto": "# Post-Mortem (DRAFT) — 19/12/2026 — Ticket A confirmar — Disco cheio no fila-legado-01 (exemplo sintético)\n\n> **DRAFT gerado pelo lab agente SRE (BeeBit + Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf) — aguardando revisão.**\n> Trava draft-first: não publicar, não gerar payload e não preencher\n> formulário sem o \"draft aprovado\" do responsável. Dados ausentes estão\n> marcados como A confirmar; timeline reproduzida da entrada, sem edição.\n\n## 1. Resumo do Incidente\n\nDisco cheio no fila-legado-01 causou degradação na escrita de logs e impacto em filas, resolvido com rotação manual dos logs e limpeza de cache de pacote.\n\n- **Serviço afetado:** fila-legado-01 (filas do servidor de integração legado)\n- **Impacto:** escrita de logs degradada; impacto em filas A confirmar\n\n## 2. Analistas envolvidos\n\n- A confirmar\n\n## 3. Descrição Detalhada\n\nO disco do servidor fila-legado-01 atingiu 94% de uso, com crescimento de 2GB/h, e foi identificado que os logs de aplicação Java estavam dominando o espaço de armazenamento. Após diagnóstico e aprovação, a rotação manual dos logs e a limpeza de cache de pacote foram executadas, reduzindo o uso de disco para 71% e encerrando o alerta.\n\n### Timeline\n\n- **03:12** — Alerta DiskUsageHigh: uso de disco em 94% no fila-legado-01, crescimento de 2GB/h\n- **03:20** — Triagem confirmou processo Java como maior consumidor, logs de aplicação dominando /var/log\n- **03:35** — Diagnóstico com df -h, du ordenado e journalctl --disk-usage conforme runbook de disco cheio\n- **04:05** — Rotação manual dos logs e limpeza de cache de pacote executadas com aprovação\n- **04:20** — Uso de disco caiu para 71% e o alerta foi encerrado\n- **04:40** — Início do monitoramento reforçado do crescimento de logs\n\n## 4. Diagnóstico\n\nCausa conhecida: logs de aplicação Java crescendo 2GB/h sem rotação efetiva. Falta de monitoramento e rotação de logs eficaz.\n\n## 5. Solução\n\nRotação manual dos logs e limpeza de cache de pacote.\n\n## 6. Prevenção Futura\n\n- Implementar monitoramento de logs eficaz para identificar crescimento anormal. (dono/prazo: A confirmar)\n- Configurar rotação automática de logs para evitar acumulo de dados. (dono/prazo: A confirmar)\n- Aumentar o volume de armazenamento do servidor para evitar futuros problemas de espaço. (dono/prazo: A confirmar)\n\n## 7. Anexos/Referências\n\n- A confirmar\n"
+ }
+}
