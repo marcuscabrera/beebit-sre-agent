@@ -118,6 +118,7 @@ FERRAMENTAS = {
     "classificar": "classifica o alerta via BeeBit local, saída JSON validada por schema",
     "coletar_banco": "DBA Agent (Fase C): consulta aprovada de banco por identificador do catálogo, via allowlist+auditoria; neste repo só adaptadores sintéticos (coletor_banco.py)",
     "coletar_host": "OS Admin Agent (Fase D): coleta aprovada de host Linux/Windows por identificador do catálogo, via allowlist+auditoria, sem verbo mutável na interface; neste repo só adaptadores sintéticos (coletor_host.py)",
+    "investigar_loop": "Loop de investigação (Fase E): triagem + roteador determinístico de sinais (o LLM não escolhe especialista) + especialistas DBA/OS com agregados determinísticos + consolidação citada + relatório de 9 seções validado; degradação declarada, A/B com/sem especialista (roteador.py, consolidacao.py, relatorio.py)",
 }
 
 

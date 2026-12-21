@@ -342,6 +342,18 @@ RCA com evidência irrelevante; roteamento tímido nunca aciona.
 Mitigação: gabarito de roteamento medido antes de ajustar limiar, e
 citação obrigatória — evidência sem uso no RCA é sinal de ruído.
 
+**Estado** — entregue e medida na VPS com residentes: roteamento
+DBA/OS com precisão e revocação 1,0 no gabarito de 10 casos,
+hipótese 10/10, schema de 9 seções e auditoria 100%, A/B com
+melhora estrita de causa/ação em 5/5 casos com especialista,
+mediana 10,8 s/caso com especialista × 3,5 s sem; regressões
+mantidas (v1 34/35, v2 49/60, banco 21/21, host 28/30). Defeito
+achado pela medição (resposta citando agregados estourava o
+orçamento de saída; JSON incompleto nos casos DBA) corrigido com
+ablação antes/depois. Registro em
+[`docs/eval-fase-e.md`](eval-fase-e.md); desenho em
+[`docs/integracao-loop.md`](integracao-loop.md).
+
 ### Fase F — Escalonamento de modelo
 
 **Escopo**

@@ -218,6 +218,18 @@ def _negado(t: str, inicio: int, fim: int | None = None) -> bool:
     return False
 
 
+def sinal_negado(texto_normalizado: str, inicio: int,
+                 fim: int | None = None) -> bool:
+    """Versão pública de `_negado` para o roteador da Fase E.
+
+    Mesma regra genérica do piso: negação em janela curta antes do
+    sinal, na mesma oração, suprime o sinal. `texto_normalizado` é o
+    texto já sem acento/caixa (ver `_norm`); `inicio`/`fim` delimitam
+    o sinal casado nesse texto.
+    """
+    return _negado(texto_normalizado, inicio, fim)
+
+
 def _busca_valida(padrao: str, t: str, grupo_sinal: int = 0):
     """Primeira ocorrencia do padrao nao negada, ou None.
 

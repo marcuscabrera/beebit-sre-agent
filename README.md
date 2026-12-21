@@ -130,7 +130,7 @@ scripts/baixar-modelos.sh --todos    # + 4B-2507, Embedding-4B, Coder-7B, Llama-
 
 ```bash
 # testes unitários (sem modelo)
-cd agente && python3 -m unittest test_agente test_fase_a test_fase_b -v && cd ..
+cd agente && python3 -m unittest discover -p 'test_*.py' -v && cd ..
 
 # indexar os runbooks de exemplo (gera agente/indice-runbooks.json)
 cd agente && python3 rag.py indexar && cd ..
@@ -197,7 +197,7 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-test_agente test_fase_a test_fase_b test_fase_c test_fase_d -v` — 85 testes.
+discover -p 'test_*.py' -v` — 109 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
@@ -310,6 +310,60 @@ zero SSH/WinRM, zero credencial, zero host real.
 cd agente
 python3 coletor_host.py --sistema linux --cenario disco
 python3 -m unittest test_fase_d -v
+```
+
+## Integração dos especialistas ao loop (Fase E da v2)
+
+Os especialistas das Fases C/D entram no loop central: a triagem
+classifica, um **roteador determinístico** decide em código quais
+especialistas acionam (o LLM não escolhe especialista) e a
+consolidação cita a evidência no relatório de 9 seções do
+[`docs/template-investigacao-incidente.md`](docs/template-investigacao-incidente.md).
+
+- **Roteador** (`agente/roteador.py`): sinais de banco/host sobre o
+  alerta sanitizado (mesmos padrões das Fases C/D + extensões
+  genéricas versionadas), com **negação na mesma oração** suprimindo
+  sinal ("nenhum serviço fora do ar, nenhum erro" não aciona nada).
+  Desfecho DBA/OS/ambos/nenhum registrado na auditoria com os sinais
+  casados, sem texto bruto do alerta. Sem sinal: 0 coletas, 0
+  registros de coletor.
+- **Agregados determinísticos** (`agente/consolidacao.py`):
+  contagens, percentuais saturados e linhas repetidas deduplicadas
+  calculados em código sobre a evidência coletada e injetados no
+  prompt do especialista como evidência citável — o modelo lê
+  "240 falhas de autenticacao na janela" em vez de inferir volume
+  de linhas repetidas. Genérico para qualquer coleta; sem o
+  callback, o prompt das Fases C/D não muda.
+- **Consolidação citada**: cada evidência com coletor, operação e
+  agregado; coletada e não citada registrada como ruído; correlação
+  sintoma × evidência em código (latência × wait/lock, erro ×
+  serviço/evento); consenso/conflito entre especialistas declarado,
+  nunca resolvido em silêncio.
+- **Relatório de 9 seções + validador** (`agente/relatorio.py`):
+  linha do tempo UTC + `America/Sao_Paulo`, seção sem evidência
+  declara a ausência e vira lacuna, hipóteses
+  Confirmada/Provável/Possível/Descartada com evidência favorável,
+  contrária e teste; causa afirmada sem evidência citada e lacuna
+  omitida reprovam no validador determinístico.
+- **Degradação declarada e A/B**: coletor falhando, especialista não
+  configurado ou triagem quebrada viram lacuna sem abortar;
+  `com_especialistas=False` roda o mesmo caso só com
+  triagem+relatório para medir o ganho do especialista.
+- **Eval de loop com gabarito** (`eval/casos-loop.json` +
+  `eval/eval_loop.py`): precisão/revocação DBA/OS, schema válido %,
+  auditoria completa %, degradação declarada, agregado citado e
+  A/B causa/ação. Medido na VPS com residentes: roteamento DBA/OS
+  precisão/revocação 1,0, hipótese 10/10, schema e auditoria 100%,
+  A/B com melhora estrita 5/5, mediana 10,8 s/caso com especialista
+  × 3,5 s sem; regressões mantidas. Registro em
+  [`docs/eval-fase-e.md`](docs/eval-fase-e.md); desenho e limites em
+  [`docs/integracao-loop.md`](docs/integracao-loop.md).
+
+```bash
+cd agente
+python3 -m unittest test_fase_e -v
+cd ..
+python3 eval/eval_loop.py   # com os residentes em loopback
 ```
 
 ## Estrutura
