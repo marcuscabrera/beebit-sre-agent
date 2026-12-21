@@ -144,6 +144,13 @@ recusa explícita em vez de falha silenciosa.
 
 ### Fase B — Modelos residentes
 
+**Estado: entregue em 21/12/2026.** Mediana de triagem com RAG
+14,87 → 5,17 s/caso no mesmo hardware (p95 16,55 → 6,05 s), RSS
+residente total 2.272 MiB, eval v2 mantido em 49/60 com mediana
+6,5 → 4,0 s/caso e RAG ampliado 24/24; eval v1 34/35 pelo mesmo caso
+de variância já registrado na Fase A. Medição completa em
+[`docs/modelos-residentes.md`](modelos-residentes.md).
+
 **Escopo**
 - Chat e embedding em processos/portas separados, ambos somente em
   loopback, subidos por script único com health check.

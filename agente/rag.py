@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """RAG de runbooks — Fase 2 do lab agente SRE.
 
-Embeddings via BeeBit local (/v1/embeddings) com modelo dedicado
+Embeddings via BeeBit local residente (/v1/embeddings em
+127.0.0.1:11500, processo separado do chat — Fase B) com modelo dedicado
 Qwen3-Embedding-0.6B Q8_0 (1024d, last-token pooled, L2-normalizado,
 Apache-2.0, SHA-256 conferido no pull). Medido em 19/12/2026: embedding
 do modelo de chat (1.7B ou 0.6B, com ou sem instrução) acertou 1/8 no
@@ -29,7 +30,7 @@ BASE = Path(__file__).resolve().parent
 RUNBOOKS_DIR = agente.RUNBOOKS_DIR
 EVAL_DIR = agente.EVAL_DIR
 INDICE = BASE / "indice-runbooks.json"
-MODELO_EMBEDDING = "Qwen3-Embedding-0.6B-Q8_0.gguf"
+MODELO_EMBEDDING = agente.MODELO_EMBEDDING_PADRAO
 # Qwen3-Embedding é instruction-aware: consulta leva instrução, documento não.
 INSTRUCAO_CONSULTA = ("Instruct: Encontre o runbook SRE relevante para "
                       "a consulta\nQuery: ")
@@ -71,13 +72,22 @@ def _hash_corpus() -> str:
     return h.hexdigest()
 
 
-def embed(servidor: agente.ServidorBeeBit, texto: str) -> list[float]:
-    corpo = json.dumps({"model": MODELO_EMBEDDING, "input": texto}).encode()
-    req = urllib.request.Request(
-        f"{agente.API}/v1/embeddings", data=corpo,
-        headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)["data"][0]["embedding"]
+def embed(servidor, texto: str) -> list[float]:
+    """Embedding pelo endpoint do papel embedding (residente, Fase B).
+
+    Aceita Residentes (usa .embedding), ServidorBeeBit de embedding, ou
+    o legado de processo único (pede o modelo de embedding ao endpoint
+    de chat, pagando troca/recarga — só medição antes/depois).
+    Embedding degradado (None) é erro legível, nunca vetor inventado.
+    """
+    alvo = getattr(servidor, "embedding", servidor)
+    if alvo is None:
+        raise RuntimeError(
+            getattr(servidor, "degradacao_rag", None)
+            or "embedding indisponível")
+    if getattr(alvo, "papel", None) == "embedding":
+        return alvo.gerar_embedding(texto)
+    return alvo._embedding_bruto(MODELO_EMBEDDING, texto)
 
 
 def indexar(servidor: agente.ServidorBeeBit) -> dict:
@@ -88,7 +98,11 @@ def indexar(servidor: agente.ServidorBeeBit) -> dict:
             chunk["vetor"] = embed(
                 servidor, f"{chunk['titulo']}\n{chunk['trecho']}")
             itens.append(chunk)
-    indice = {"modelo": MODELO_EMBEDDING, "hash_corpus": _hash_corpus(),
+    alvo = getattr(servidor, "embedding", servidor)
+    modelo_indice = (alvo.modelo
+                     if getattr(alvo, "papel", None) == "embedding"
+                     else MODELO_EMBEDDING)
+    indice = {"modelo": modelo_indice, "hash_corpus": _hash_corpus(),
                "dimensao": len(itens[0]["vetor"]) if itens else 0,
                "itens": itens}
     INDICE.write_text(json.dumps(indice, ensure_ascii=False),
@@ -106,6 +120,9 @@ def carregar_indice() -> dict | None:
     indice = json.loads(INDICE.read_text(encoding="utf-8"))
     if indice.get("hash_corpus") != _hash_corpus():
         return None  # corpus mudou: índice velho não serve
+    esperado = agente._config_papel("embedding")[0]
+    if indice.get("modelo") != esperado:
+        return None  # modelo de embedding mudou: reindexar
     return indice
 
 
@@ -212,7 +229,7 @@ def avaliar(servidor: agente.ServidorBeeBit) -> dict:
 
 def main() -> int:
     comando = sys.argv[1] if len(sys.argv) > 1 else ""
-    with agente.ServidorBeeBit() as servidor:
+    with agente.ServidorBeeBit(papel="embedding") as servidor:
         if comando == "indexar":
             print(json.dumps(indexar(servidor), ensure_ascii=False, indent=1))
         elif comando == "buscar" and len(sys.argv) > 2:

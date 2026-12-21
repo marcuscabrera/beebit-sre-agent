@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Agente de suporte SRE — Fase 1 (triagem), somente leitura.
 
-Motor: BeeBit (API OpenAI-compatível) em 127.0.0.1:11499, modelo
-Qwen3-1.7B-Q4_K_M por padrão. Orquestração determinística em Python
-stdlib: o modelo só classifica; ferramentas são uma allowlist de
-leitura (buscar_runbook, ler_log) sem shell livre e sem mutação.
+Motor: BeeBit (API OpenAI-compatível) em dois processos residentes
+(Fase B da v2): chat Qwen3-1.7B-Q4_K_M em 127.0.0.1:11499 e embedding
+Qwen3-Embedding-0.6B-Q8_0 em 127.0.0.1:11500, sem troca/recarga de
+modelo por triagem. Endpoints/modelos configuráveis por ambiente
+(BEEBIT_CHAT_URL, BEEBIT_EMBEDDING_URL, BEEBIT_CHAT_MODELO,
+BEEBIT_EMBEDDING_MODELO); fora de loopback só com opt-in explícito
+(BEEBIT_PERMITIR_NAO_LOOPBACK=1). Orquestração determinística em
+Python stdlib: o modelo só classifica; ferramentas são uma allowlist
+de leitura (buscar_runbook, ler_log) sem shell livre e sem mutação.
 
 Uso:
   python3 agente.py triagem --alerta "DiskUsageHigh host=... uso=94%"
@@ -23,6 +28,7 @@ import sys
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -37,8 +43,18 @@ RUNBOOKS_DIR = Path(os.environ.get("RUNBOOKS_DIR",
                                    RAIZ / "runbooks-exemplo"))
 EVAL_DIR = RAIZ / "eval"
 MODELO_PADRAO = "Qwen3-1.7B-Q4_K_M.gguf"
+MODELO_EMBEDDING_PADRAO = "Qwen3-Embedding-0.6B-Q8_0.gguf"
 PORTA = 11499
-API = f"http://127.0.0.1:{PORTA}"
+PORTA_EMBEDDING = 11500
+API = f"http://127.0.0.1:{PORTA}"  # compat: endpoint de chat padrão
+# Papel -> (modelo padrão, porta padrão, threads padrão). Chat e
+# embedding residentes em processos separados (Fase B): a triagem com
+# RAG não paga mais recarga de modelo a cada alternância.
+PAPEIS = {
+    "chat": (MODELO_PADRAO, PORTA, 4),
+    "embedding": (MODELO_EMBEDDING_PADRAO, PORTA_EMBEDDING, 2),
+}
+HOSTS_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 SEVERIDADES = {"alta", "media", "baixa"}
 CAMPOS = {"severidade", "servico", "causa_provavel", "proximo_passo"}
 MAX_ALERTA = 4000
@@ -105,47 +121,150 @@ FERRAMENTAS = {
 
 # ------------------------------------------------------------------- BeeBit
 
-class ServidorBeeBit:
-    """Sobe o BeeBit em localhost se ele já não estiver no ar.
+class PortaOcupadaError(RuntimeError):
+    """Porta responde, mas não com o modelo esperado do papel.
 
-    Se o agente subiu o servidor, ele o encerra ao sair (salvo
-    --manter-servidor). Servidor pré-existente nunca é encerrado.
+    Nunca reutilizar modelo errado em silêncio nem encerrar processo
+    que o agente não subiu: erro legível e parada.
     """
 
-    def __init__(self, modelo: str = MODELO_PADRAO, threads: int = 4,
-                 manter: bool = False):
-        self.modelo = modelo
-        self.threads = threads
+
+def _config_papel(papel: str, modelo: str | None = None,
+                  url: str | None = None,
+                  threads: int | None = None):
+    """Resolve modelo/endpoint/threads do papel (argumento > ambiente
+    > padrão). Endpoint fora de loopback exige opt-in explícito: sem
+    --api-key no motor, expor é decisão de segurança, não default."""
+    if papel not in PAPEIS:
+        raise ValueError(f"papel desconhecido: {papel!r} "
+                         f"(esperado: {sorted(PAPEIS)})")
+    modelo_padrao, porta_padrao, threads_padrao = PAPEIS[papel]
+    prefixo = f"BEEBIT_{papel.upper()}_"
+    modelo = modelo or os.environ.get(prefixo + "MODELO") or modelo_padrao
+    url = (url or os.environ.get(prefixo + "URL")
+           or f"http://127.0.0.1:{porta_padrao}").rstrip("/")
+    if threads is None:
+        threads = int(os.environ.get(prefixo + "THREADS", threads_padrao))
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError(f"endpoint inválido para {papel}: {url!r}")
+    if (parsed.hostname not in HOSTS_LOOPBACK
+            and os.environ.get("BEEBIT_PERMITIR_NAO_LOOPBACK") != "1"):
+        raise ValueError(
+            f"endpoint de {papel} fora de loopback ({url}); o motor não "
+            "tem autenticação por padrão — defina "
+            "BEEBIT_PERMITIR_NAO_LOOPBACK=1 apenas com decisão explícita "
+            "de segurança")
+    return modelo, url, threads, parsed
+
+
+def _modelo_confere(esperado: str, ids: list[str]) -> bool:
+    """O /v1/models pode devolver nome com/sem .gguf ou caminho."""
+    def norm(nome: str) -> str:
+        nome = nome.rsplit("/", 1)[-1].lower()
+        return nome[:-5] if nome.endswith(".gguf") else nome
+    alvo = norm(esperado)
+    return any(norm(i) == alvo for i in ids)
+
+
+class ServidorBeeBit:
+    """Um processo BeeBit residente para um papel (chat ou embedding).
+
+    Sobe em loopback se já não estiver no ar COM O MODELO ESPERADO
+    (health check confere /v1/models, não só HTTP 200). Se o agente
+    subiu o processo, ele o encerra ao sair (salvo --manter-servidor);
+    pré-existente nunca é encerrado; porta com modelo errado ou
+    processo desconhecido é erro legível, sem matar nem reutilizar.
+    """
+
+    def __init__(self, modelo: str | None = None,
+                 threads: int | None = None, manter: bool = False,
+                 papel: str = "chat", url: str | None = None):
+        self.papel = papel
+        self.modelo, self.url, self.threads, self._parsed = _config_papel(
+            papel, modelo, url, threads)
         self.manter = manter
         self.processo = None
+        self.preexistente = False
+        self.cold_start_s = None
+
+    @property
+    def porta(self) -> int:
+        return self._parsed.port or (443 if self._parsed.scheme == "https"
+                                     else 80)
+
+    def modelos_no_ar(self) -> list[str] | None:
+        """IDs em /v1/models; None se nada responde; ValueError se
+        responde algo que não é a API esperada."""
+        try:
+            with urllib.request.urlopen(f"{self.url}/v1/models",
+                                        timeout=2) as r:
+                if r.status != 200:
+                    raise ValueError(f"HTTP {r.status} em /v1/models")
+                dados = json.load(r)
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            return None
+        try:
+            return [str(item["id"]) for item in dados["data"]]
+        except (KeyError, TypeError) as e:
+            raise ValueError(f"/v1/models em formato inesperado: {e}") from e
+
+    def estado(self) -> str:
+        """ausente | ok | modelo_errado | desconhecido"""
+        try:
+            ids = self.modelos_no_ar()
+        except ValueError:
+            return "desconhecido"
+        if ids is None:
+            return "ausente"
+        return "ok" if _modelo_confere(self.modelo, ids) else "modelo_errado"
 
     def _no_ar(self) -> bool:
-        try:
-            with urllib.request.urlopen(f"{API}/v1/models", timeout=2) as r:
-                return r.status == 200
-        except Exception:
-            return False
+        return self.estado() == "ok"
 
     def __enter__(self):
-        if self._no_ar():
+        estado = self.estado()
+        if estado == "ok":
+            self.preexistente = True
             return self
+        if estado != "ausente":
+            raise PortaOcupadaError(
+                f"{self.url} já responde, mas não com o modelo de "
+                f"{self.papel} esperado ({self.modelo}); estado="
+                f"{estado}. Não reutilizo modelo errado nem encerro "
+                "processo que não subi — pare o processo da porta ou "
+                "aponte BEEBIT_" + self.papel.upper() + "_URL para outra.")
+        if self._parsed.hostname not in HOSTS_LOOPBACK:
+            raise RuntimeError(
+                f"endpoint de {self.papel} fora do ar e fora de "
+                f"loopback ({self.url}); o agente não sobe motor remoto "
+                "nem baixa modelo automaticamente")
         binario = BEEBIT_DIR / "beebit"
         modelo = BEEBIT_DIR / "models" / self.modelo
         if not binario.is_file() or not modelo.is_file():
-            raise FileNotFoundError(f"BeeBit/modelo não encontrados em {BEEBIT_DIR}")
+            raise FileNotFoundError(
+                f"BeeBit/modelo de {self.papel} não encontrados em "
+                f"{BEEBIT_DIR} (esperado {modelo}); ver README")
         (BASE / "logs").mkdir(exist_ok=True)
-        log = open(BASE / "logs" / "beebit-serve.log", "ab")
+        log = open(BASE / "logs" / f"beebit-{self.papel}.log", "ab")
+        inicio = time.time()
         self.processo = subprocess.Popen(
             [str(binario), "serve", f"models/{self.modelo}",
-             "--port", str(PORTA), "-t", str(self.threads)],
+             "--port", str(self.porta), "-t", str(self.threads)],
             cwd=BEEBIT_DIR, stdout=log, stderr=subprocess.STDOUT)
-        for _ in range(60):
+        for _ in range(120):
             if self._no_ar():
+                self.cold_start_s = round(time.time() - inicio, 1)
                 return self
             if self.processo.poll() is not None:
-                raise RuntimeError("BeeBit encerrou ao subir; ver logs/beebit-serve.log")
+                raise RuntimeError(
+                    f"BeeBit de {self.papel} encerrou ao subir; ver "
+                    f"logs/beebit-{self.papel}.log")
             time.sleep(1)
-        raise RuntimeError("BeeBit não respondeu em 60s em 127.0.0.1:11499")
+        self.processo.terminate()
+        raise RuntimeError(
+            f"BeeBit de {self.papel} não respondeu com {self.modelo} "
+            f"em 120s em {self.url}")
 
     def __exit__(self, *exc):
         if self.processo and not self.manter:
@@ -156,18 +275,94 @@ class ServidorBeeBit:
                 self.processo.kill()
         return False
 
+    def _post(self, caminho: str, corpo: dict, timeout: int) -> dict:
+        req = urllib.request.Request(
+            f"{self.url}{caminho}", data=json.dumps(corpo).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+
     def chat(self, mensagens: list[dict], max_tokens: int = 220) -> dict:
-        corpo = json.dumps({
+        if self.papel != "chat":
+            raise RuntimeError(
+                f"chat() chamado no servidor de {self.papel}; cada "
+                "papel fala só com o seu endpoint")
+        return self._post("/v1/chat/completions", {
             "model": self.modelo,
             "messages": mensagens,
             "max_tokens": max_tokens,
             "temperature": 0,
-        }).encode()
-        req = urllib.request.Request(
-            f"{API}/v1/chat/completions", data=corpo,
-            headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return json.load(r)
+        }, timeout=300)
+
+    def gerar_embedding(self, texto: str) -> list[float]:
+        if self.papel != "embedding":
+            raise RuntimeError(
+                f"gerar_embedding() chamado no servidor de {self.papel}; "
+                "cada papel fala só com o seu endpoint")
+        return self._embedding_bruto(self.modelo, texto)
+
+    def _embedding_bruto(self, modelo: str, texto: str) -> list[float]:
+        """POST /v1/embeddings pedindo `modelo` a este endpoint.
+
+        No caminho residente, modelo == o do papel. O uso com modelo
+        diferente é só o legado de processo único (troca/recarga),
+        mantido para medição antes/depois e compatibilidade.
+        """
+        dados = self._post("/v1/embeddings",
+                           {"model": modelo, "input": texto}, timeout=120)
+        return dados["data"][0]["embedding"]
+
+
+class Residentes:
+    """Chat + embedding residentes, um processo/porta por papel.
+
+    Chat é obrigatório: falha sobe como erro legível. Embedding fora
+    do ar degrada de forma declarada (degradacao_rag): a triagem segue
+    sem RAG vetorial, com fallback por palavra-chave, e o resultado
+    declara a ausência em vez de inventar contexto. Porta de embedding
+    ocupada por modelo errado continua sendo erro (mascarar
+    misconfiguração com fallback silencioso seria pior).
+    """
+
+    def __init__(self, modelo_chat: str | None = None,
+                 modelo_embedding: str | None = None,
+                 manter: bool = False,
+                 threads_chat: int | None = None,
+                 threads_embedding: int | None = None):
+        self.chat_srv = ServidorBeeBit(modelo_chat, threads_chat, manter,
+                                       papel="chat")
+        self.embedding_srv = ServidorBeeBit(modelo_embedding,
+                                            threads_embedding, manter,
+                                            papel="embedding")
+        self.embedding = None
+        self.degradacao_rag = None
+
+    @property
+    def modelo(self) -> str:
+        return self.chat_srv.modelo
+
+    def chat(self, mensagens: list[dict], max_tokens: int = 220) -> dict:
+        return self.chat_srv.chat(mensagens, max_tokens=max_tokens)
+
+    def __enter__(self):
+        self.chat_srv.__enter__()
+        try:
+            self.embedding_srv.__enter__()
+            self.embedding = self.embedding_srv
+        except PortaOcupadaError:
+            self.chat_srv.__exit__()
+            raise
+        except Exception as e:  # degradação declarada, não silêncio
+            self.embedding = None
+            self.degradacao_rag = (
+                f"embedding indisponível ({type(e).__name__}: {e}); "
+                "triagem sem RAG vetorial, fallback por palavra-chave")
+        return self
+
+    def __exit__(self, *exc):
+        self.embedding_srv.__exit__(*exc)
+        self.chat_srv.__exit__(*exc)
+        return False
 
 
 # -------------------------------------------------------------------- schema
@@ -266,17 +461,31 @@ LIMIAR_RAG = 0.45  # Q&A: dentro do escopo >=0,53, fora <=0,35 (eval Fase 2)
 LIMIAR_RAG_TRIAGEM = 0.65
 
 
-def _recuperar_runbook(servidor, alerta: str) -> tuple[dict | None, float | None]:
-    """RAG (embedding dedicado) com fallback keyword da Fase 1."""
-    try:
-        import rag
-        achados = rag.buscar(servidor, alerta, k=1)
-        if achados and achados[0]["cosseno"] >= LIMIAR_RAG_TRIAGEM:
-            return achados[0], achados[0]["cosseno"]
-    except Exception:
-        pass  # índice ausente/servidor sem embedding: cai para keyword
+def _recuperar_runbook(servidor, alerta: str):
+    """RAG (embedding residente) com fallback keyword da Fase 1.
+
+    Retorna (runbook, score, degradacao). Degradação é declarada, não
+    silenciosa: embedding fora do ar ou índice ausente vira texto no
+    resultado da triagem; a ausência de runbook nunca é inventada.
+    """
+    alvo = getattr(servidor, "embedding", servidor)
+    degradacao = None
+    if alvo is None:
+        degradacao = getattr(servidor, "degradacao_rag", None) or (
+            "embedding indisponível; triagem sem RAG vetorial, "
+            "fallback por palavra-chave")
+    else:
+        try:
+            import rag
+            achados = rag.buscar(servidor, alerta, k=1)
+            if achados and achados[0]["cosseno"] >= LIMIAR_RAG_TRIAGEM:
+                return achados[0], achados[0]["cosseno"], None
+        except Exception as e:
+            degradacao = (f"RAG vetorial indisponível "
+                          f"({type(e).__name__}: {e}); fallback por "
+                          "palavra-chave")
     kw = buscar_runbook(alerta)
-    return (kw[0], None) if kw else (None, None)
+    return (kw[0], None, degradacao) if kw else (None, None, degradacao)
 
 
 def triar(servidor: ServidorBeeBit, alerta: str) -> dict:
@@ -291,7 +500,7 @@ def triar(servidor: ServidorBeeBit, alerta: str) -> dict:
     # Alerta longo: resumo deterministico preserva linhas de erro/fatal
     # e desfecho; ruido repetido nao dilui o sinal no contexto curto.
     alerta = seguranca.resumir_longo(alerta)
-    runbook, score_rag = _recuperar_runbook(servidor, alerta)
+    runbook, score_rag, degradacao_rag = _recuperar_runbook(servidor, alerta)
     runbooks = [runbook] if runbook else []
     contexto = ""
     if runbooks:
@@ -320,6 +529,7 @@ def triar(servidor: ServidorBeeBit, alerta: str) -> dict:
                 **triagem,
                 "fonte_runbook": runbooks[0]["fonte"] if runbooks else None,
                 "score_rag": score_rag,
+                "degradacao_rag": degradacao_rag,
                 "modelo": servidor.modelo,
                 "tentativas": tentativa,
                 "segundos": round(time.time() - inicio, 1),
@@ -352,8 +562,17 @@ def _ler_alerta(args) -> str:
     return sys.stdin.read()
 
 
+def _servidor(args):
+    """Residentes (padrão, Fase B) ou processo único legado com troca
+    de modelo (--processo-unico, mantido para medição antes/depois)."""
+    if getattr(args, "processo_unico", False):
+        return ServidorBeeBit(args.modelo, manter=args.manter_servidor)
+    return Residentes(modelo_chat=args.modelo,
+                      manter=args.manter_servidor)
+
+
 def cmd_triagem(args) -> int:
-    with ServidorBeeBit(args.modelo, manter=args.manter_servidor) as servidor:
+    with _servidor(args) as servidor:
         resultado = triar(servidor, _ler_alerta(args))
     print(json.dumps(resultado, ensure_ascii=False, indent=1))
     return 0
@@ -362,8 +581,18 @@ def cmd_triagem(args) -> int:
 def cmd_perguntar(args) -> int:
     """Q&A sobre runbooks: responde só com o recuperado, citando a fonte."""
     import rag
-    with ServidorBeeBit(args.modelo, manter=args.manter_servidor) as servidor:
-        achados = rag.buscar(servidor, args.pergunta, k=3)
+    with _servidor(args) as servidor:
+        try:
+            achados = rag.buscar(servidor, args.pergunta, k=3)
+        except Exception as e:
+            print(json.dumps({
+                "resposta": "Não sei: RAG vetorial indisponível "
+                            f"({type(e).__name__}: {e}); sem trechos "
+                            "recuperados, não invento resposta.",
+                "fontes": [],
+                "degradacao_rag": getattr(servidor, "degradacao_rag", None),
+            }, ensure_ascii=False, indent=1))
+            return 0
         if not achados or achados[0]["cosseno"] < LIMIAR_RAG:
             print(json.dumps({
                 "resposta": "Não sei: nenhum runbook local cobre isso "
@@ -394,7 +623,7 @@ def cmd_eval(args) -> int:
     casos = json.loads((BASE / "alertas" / "sinteticos.json")
                        .read_text(encoding="utf-8"))
     resultados = []
-    with ServidorBeeBit(args.modelo, manter=args.manter_servidor) as servidor:
+    with _servidor(args) as servidor:
         for caso in casos:
             registro = {"caso": caso["nome"], "alerta": caso["alerta"],
                         "severidade_esperada": caso["severidade_esperada"]}
@@ -424,9 +653,14 @@ def cmd_eval(args) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--modelo", default=MODELO_PADRAO)
+    parser.add_argument("--modelo", default=None,
+                        help="modelo de chat (padrão: BEEBIT_CHAT_MODELO "
+                             f"ou {MODELO_PADRAO})")
     parser.add_argument("--manter-servidor", action="store_true",
-                        help="não encerra o BeeBit ao sair")
+                        help="não encerra os residentes ao sair")
+    parser.add_argument("--processo-unico", action="store_true",
+                        help="legado: chat+embedding num processo só, com "
+                             "troca/recarga de modelo por chamada")
     sub = parser.add_subparsers(dest="comando", required=True)
     p = sub.add_parser("triagem")
     p.add_argument("--alerta")

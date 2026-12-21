@@ -38,7 +38,7 @@ RESULTADOS = BASE / "resultados"
 
 
 def avaliar_modelo(modelo: str, casos: list[dict]) -> dict:
-    servidor = agente.ServidorBeeBit(modelo)
+    servidor = agente.Residentes(modelo_chat=modelo)
     registros, pontos, maximo = [], 0, 0
     with servidor:
         for caso in casos:
@@ -113,7 +113,7 @@ def main() -> int:
     inicio = time.time()
     resultados = [avaliar_modelo(m, casos) for m in args.modelos]
     # RAG é do modelo de embedding dedicado, não varia com o chat
-    with agente.ServidorBeeBit() as servidor:
+    with agente.ServidorBeeBit(papel="embedding") as servidor:
         if rag.carregar_indice() is None:
             rag.indexar(servidor)
         rag_resumo = rag.avaliar(servidor)

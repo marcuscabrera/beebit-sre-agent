@@ -43,12 +43,12 @@ alerta / pergunta / timeline
 │ agente/agente.py · rag.py · postmortem.py         │  Python stdlib
 │ orquestração determinística + allowlist leitura   │
 └──────────────┬───────────────────────────────────┘
-               │ HTTP 127.0.0.1:11499 (só loopback)
+               │ HTTP só loopback, um processo por papel
 ┌──────────────▼───────────────────────────────────┐
 │ BeeBit — motor GGUF em Rust, zero dependências,   │
-│ API compatível com OpenAI/Ollama, troca dinâmica  │
-│  ├─ chat:      Qwen3-1.7B-Q4_K_M (padrão)         │
-│  └─ embedding: Qwen3-Embedding-0.6B-Q8_0          │
+│ API compatível com OpenAI/Ollama                  │
+│  ├─ chat:      Qwen3-1.7B-Q4_K_M        :11499    │
+│  └─ embedding: Qwen3-Embedding-0.6B-Q8_0 :11500   │
 └──────────────────────────────────────────────────┘
 runbooks-exemplo/*.md ──► índice JSON local (vetores + hash do corpus)
 ```
@@ -64,8 +64,10 @@ Decisões estruturais:
 - **Saída estruturada validada**, com uma tentativa de correção usando o
   erro do validador; persistindo inválida, o agente falha declarando o
   erro em vez de entregar lixo.
-- **Servidor efêmero em loopback:** o agente sobe o motor em
-  `127.0.0.1:11499` se preciso e o encerra ao sair.
+- **Residentes em loopback (Fase B):** chat e embedding em processos
+  separados (`127.0.0.1:11499`/`:11500`), sem troca/recarga de modelo
+  por triagem. O agente sobe os dois se preciso e encerra só os que
+  subiu; health check confere o modelo esperado, não só HTTP 200.
 - **Achado central:** embedding do modelo de chat é inutilizável para
   busca (top1 1/8). RAG exige modelo de embedding dedicado — aqui,
   Qwen3-Embedding servido pelo mesmo motor.
@@ -128,7 +130,7 @@ scripts/baixar-modelos.sh --todos    # + 4B-2507, Embedding-4B, Coder-7B, Llama-
 
 ```bash
 # testes unitários (sem modelo)
-cd agente && python3 -m unittest test_agente test_fase_a -v && cd ..
+cd agente && python3 -m unittest test_agente test_fase_a test_fase_b -v && cd ..
 
 # indexar os runbooks de exemplo (gera agente/indice-runbooks.json)
 cd agente && python3 rag.py indexar && cd ..
@@ -148,10 +150,16 @@ cd ..
 python3 eval/eval_fixo.py --modelos Qwen3-1.7B-Q4_K_M.gguf
 ```
 
-O agente sobe o motor em loopback automaticamente e o encerra ao sair
-(`--manter-servidor` deixa no ar). Para subir manualmente:
-`scripts/subir-beebit.sh`. **Não exponha fora de loopback** sem
-`--api-key` e uma decisão explícita de segurança.
+O agente sobe os dois residentes em loopback automaticamente e encerra
+os que subiu ao sair (`--manter-servidor` deixa no ar; residente
+pré-existente com o modelo certo é reutilizado e nunca encerrado).
+Para deixar os dois no ar entre comandos:
+`scripts/subir-residentes.sh` / `scripts/parar-residentes.sh`
+(idempotente, health check de modelo, PID/log por papel).
+`scripts/subir-beebit.sh` segue subindo um modelo só. **Não exponha
+fora de loopback** sem `--api-key` e uma decisão explícita de
+segurança: endpoint fora de loopback é recusado sem
+`BEEBIT_PERMITIR_NAO_LOOPBACK=1`.
 
 Trocar o corpus: substitua os arquivos de `runbooks-exemplo/` (ou aponte
 `RUNBOOKS_DIR=/caminho`) e rode `rag.py indexar` de novo — o índice tem
@@ -189,13 +197,45 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-test_agente test_fase_a -v` — 34 testes.
+test_agente test_fase_a test_fase_b -v` — 50 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
 [`docs/eval-fase-a.md`](docs/eval-fase-a.md) — injection neutralizado,
 defeito de negação no piso achado pelo eval e corrigido, e o ponto
 que falta endereçado para limiar de RAG ou escalonamento (Fase F).
+
+## Modelos residentes (Fase B da v2)
+
+Chat e embedding dividiam um processo só: cada triagem com RAG
+alternava o modelo servido e pagava recarga (no MoE do estudo,
+~161 s/caso só de troca). A Fase B separa os papéis:
+
+| Papel | Modelo padrão | Endpoint | Threads |
+|---|---|---|---:|
+| chat | Qwen3-1.7B-Q4_K_M | `http://127.0.0.1:11499` | 4 |
+| embedding | Qwen3-Embedding-0.6B-Q8_0 | `http://127.0.0.1:11500` | 2 |
+
+- Overrides por ambiente: `BEEBIT_CHAT_URL`, `BEEBIT_EMBEDDING_URL`,
+  `BEEBIT_CHAT_MODELO`, `BEEBIT_EMBEDDING_MODELO`,
+  `BEEBIT_CHAT_THREADS`, `BEEBIT_EMBEDDING_THREADS`. Fora de loopback
+  só com `BEEBIT_PERMITIR_NAO_LOOPBACK=1` (o motor não tem auth por
+  padrão; expor é decisão de segurança).
+- Health check confere o **modelo esperado** em `/v1/models`. Porta
+  com modelo errado ou processo desconhecido: erro legível e parada —
+  nunca reutilizar em silêncio, nunca matar processo alheio.
+- Embedding fora do ar **degrada declarado**: a triagem segue sem RAG
+  vetorial (fallback por palavra-chave) e o campo `degradacao_rag` do
+  resultado diz isso; contexto não é inventado. Chat fora do ar é
+  erro legível, sem download automático.
+- `--processo-unico` mantém o legado de um processo com troca de
+  modelo, só para medição antes/depois.
+- RAM residente medida (2.272 MiB no total) e latência antes/depois
+  (mediana 14,87 → 5,17 s/caso):
+  [`docs/modelos-residentes.md`](docs/modelos-residentes.md).
+  Combinação padrão é a menor; modelo maior residente é opt-in com
+  custo de RAM explícito (MoE ~19,3 GB de RSS no estudo — fora do
+  padrão).
 
 ## Estrutura
 
