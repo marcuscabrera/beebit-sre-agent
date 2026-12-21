@@ -11,6 +11,7 @@ Não existe SQL/comando livre: operação é identificador do catálogo.
 Mesmo editando o catálogo, verbo mutável é recusado em código —
 a contenção não depende só do arquivo. Só stdlib.
 """
+import inspect
 import json
 import re
 from pathlib import Path
@@ -37,6 +38,25 @@ def carregar_catalogo(caminho: Path | str = CATALOGO_PADRAO) -> dict:
     catalogo = json.loads(Path(caminho).read_text(encoding="utf-8"))
     if "coletores" not in catalogo:
         raise ValueError("catalogo sem 'coletores'")
+    # Catálogo é revisado como código, mas a contenção não depende só
+    # da revisão: consulta_sql fora do padrão somente leitura derruba
+    # a carga, mesmo se alguém editar o arquivo (Fase C).
+    for coletor, dados in catalogo["coletores"].items():
+        for operacao, contrato in dados.get("operacoes", {}).items():
+            sql = contrato.get("consulta_sql")
+            if sql is None:
+                continue
+            if (not isinstance(sql, str)
+                    or not sql.strip().lower().startswith("select")
+                    or ";" in sql or "--" in sql
+                    or _VERBOS_MUTAVEIS.search(sql)):
+                raise ValueError(
+                    f"consulta_sql fora do padrao somente leitura: "
+                    f"{coletor}/{operacao}")
+            timeout = contrato.get("timeout_s", 5)
+            if not isinstance(timeout, (int, float)) or timeout <= 0:
+                raise ValueError(
+                    f"timeout_s invalido: {coletor}/{operacao}")
     return catalogo
 
 
@@ -82,7 +102,14 @@ class Allowlist:
                                  investigacao_id)
         with auditoria.Cronometro() as crono:
             try:
-                resultado = funcao_coletor(decisao["parametros"])
+                # Coletor que aceita 2 argumentos recebe também a
+                # decisão (timeout_s do catálogo, investigacao_id);
+                # o de 1 argumento segue funcionando (Fase A).
+                if len(inspect.signature(funcao_coletor).parameters) >= 2:
+                    resultado = funcao_coletor(decisao["parametros"],
+                                               decisao)
+                else:
+                    resultado = funcao_coletor(decisao["parametros"])
                 desfecho = "ok"
             except Exception as e:  # degrada declarando, sem abortar
                 resultado = None

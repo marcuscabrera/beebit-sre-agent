@@ -1,1 +1,191 @@
-{"coletores":{"exemplo-banco":{"operacoes":{"sessoes_ativas":{"descricao":"Sessoes ativas e bloqueios (consulta aprovada nomeada)","parametros":{"limite_linhas":{"maximo":100,"minimo":1,"padrao":20,"tipo":"inteiro"}},"timeout_s":5},"waits_resumo":{"descricao":"Resumo de waits de banco (consulta aprovada nomeada, nunca SQL livre)","parametros":{"limite_linhas":{"maximo":100,"minimo":1,"padrao":20,"tipo":"inteiro"}},"timeout_s":5}}},"exemplo-host":{"operacoes":{"disco_resumo":{"descricao":"Uso de disco/inode do host (coleta aprovada nomeada)","parametros":{},"timeout_s":5},"servicos_estado":{"descricao":"Estado de servicos do host, somente leitura","parametros":{"servico":{"padrao_regex":"^[a-zA-Z0-9_.-]{1,64}$","tipo":"texto"}},"timeout_s":5}}}},"descricao":"Catalogo versionado de operacoes permitidas por coletor (Fase A: mecanismo + exemplo minimo; coletores DBA/OS chegam nas Fases C/D sobre fixtures). Sem operacao no catalogo = nao existe. Somente leitura: nenhum verbo mutavel e aceito, mesmo se alguem editar este arquivo.","versao":1}
+{
+ "versao": 2,
+ "descricao": "Catalogo versionado de operacoes permitidas por coletor. Fase C: consultas nomeadas de banco (PostgreSQL/MSSQL) sobre fixtures sinteticas; exemplo-host aguarda a Fase D. Sem operacao no catalogo = nao existe. Somente leitura: nenhum verbo mutavel e aceito, mesmo se alguem editar este arquivo; consulta_sql precisa ser SELECT unico.",
+ "coletores": {
+  "exemplo-banco": {
+   "operacoes": {
+    "sessoes_ativas": {
+     "descricao": "Sessoes ativas e bloqueios (consulta aprovada nomeada, exemplo minimo da Fase A)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "waits_resumo": {
+     "descricao": "Resumo de waits de banco (consulta aprovada nomeada, nunca SQL livre)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  },
+  "banco-postgresql": {
+   "operacoes": {
+    "waits_resumo": {
+     "descricao": "Waits dominantes das sessoes ativas (pg_stat_activity)",
+     "consulta_sql": "SELECT wait_event_type, wait_event, count(*) AS sessoes FROM pg_stat_activity WHERE state = 'active' AND wait_event IS NOT NULL GROUP BY wait_event_type, wait_event ORDER BY sessoes DESC LIMIT :limite_linhas",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "locks_bloqueios": {
+     "descricao": "Sessoes bloqueadas e quem bloqueia (pg_blocking_pids)",
+     "consulta_sql": "SELECT blocked.pid AS pid_bloqueado, blocking.pid AS pid_bloqueador, blocked.wait_event_type, blocked.wait_event, left(blocked.query, 120) AS consulta_bloqueada FROM pg_stat_activity blocked JOIN pg_stat_activity blocking ON blocking.pid = ANY(pg_blocking_pids(blocked.pid)) LIMIT :limite_linhas",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "sessoes_ativas": {
+     "descricao": "Sessoes nao ociosas e duracao da consulta (pg_stat_activity)",
+     "consulta_sql": "SELECT pid, usename, application_name, state, wait_event_type, wait_event, now() - query_start AS duracao, left(query, 120) AS consulta FROM pg_stat_activity WHERE state <> 'idle' ORDER BY duracao DESC LIMIT :limite_linhas",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "saturacao_resumo": {
+     "descricao": "Sessoes por estado, saturacao de conexoes (pg_stat_activity)",
+     "consulta_sql": "SELECT state, count(*) AS sessoes FROM pg_stat_activity GROUP BY state ORDER BY sessoes DESC LIMIT :limite_linhas",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "replicacao_estado": {
+     "descricao": "Atraso de replicacao por replica (pg_stat_replication)",
+     "consulta_sql": "SELECT application_name, state, sync_state, pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS atraso_bytes, replay_lag FROM pg_stat_replication LIMIT :limite_linhas",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  },
+  "banco-mssql": {
+   "operacoes": {
+    "waits_resumo": {
+     "descricao": "Waits acumulados dominantes (sys.dm_os_wait_stats)",
+     "consulta_sql": "SELECT TOP (@limite_linhas) wait_type, waiting_tasks_count, wait_time_ms, signal_wait_time_ms FROM sys.dm_os_wait_stats WHERE waiting_tasks_count > 0 ORDER BY wait_time_ms DESC",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "locks_bloqueios": {
+     "descricao": "Requisicoes bloqueadas e sessao bloqueadora (sys.dm_exec_requests)",
+     "consulta_sql": "SELECT TOP (@limite_linhas) r.session_id, r.blocking_session_id, r.wait_type, r.wait_time, r.status, LEFT(t.text, 120) AS consulta FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t WHERE r.blocking_session_id <> 0 ORDER BY r.wait_time DESC",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "sessoes_ativas": {
+     "descricao": "Sessoes de usuario e requisicao atual (sys.dm_exec_sessions/requests)",
+     "consulta_sql": "SELECT TOP (@limite_linhas) s.session_id, s.login_name, s.program_name, s.status, r.wait_type, r.total_elapsed_time FROM sys.dm_exec_sessions s LEFT JOIN sys.dm_exec_requests r ON r.session_id = s.session_id WHERE s.is_user_process = 1 ORDER BY r.total_elapsed_time DESC",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "saturacao_resumo": {
+     "descricao": "Sessoes de usuario por estado, saturacao (sys.dm_exec_sessions)",
+     "consulta_sql": "SELECT TOP (@limite_linhas) status, COUNT(*) AS sessoes FROM sys.dm_exec_sessions WHERE is_user_process = 1 GROUP BY status ORDER BY sessoes DESC",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "replicacao_estado": {
+     "descricao": "Filas de envio/redo de replica (sys.dm_hadr_database_replica_states)",
+     "consulta_sql": "SELECT TOP (@limite_linhas) database_id, synchronization_state_desc, synchronization_health_desc, redo_queue_size, log_send_queue_size FROM sys.dm_hadr_database_replica_states ORDER BY redo_queue_size DESC",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  },
+  "exemplo-host": {
+   "operacoes": {
+    "disco_resumo": {
+     "descricao": "Uso de disco/inode do host (coleta aprovada nomeada)",
+     "parametros": {},
+     "timeout_s": 5
+    },
+    "servicos_estado": {
+     "descricao": "Estado de servicos do host, somente leitura",
+     "parametros": {
+      "servico": {
+       "tipo": "texto",
+       "padrao_regex": "^[a-zA-Z0-9_.-]{1,64}$"
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  }
+ }
+}

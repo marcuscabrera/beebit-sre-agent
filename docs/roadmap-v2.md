@@ -179,6 +179,17 @@ documentado com custo de RAM explícito.
 
 ### Fase C — DBA Agent somente leitura (fixtures)
 
+**Estado: entregue em 21/12/2026.** Eval de banco com gabarito
+**21/21** (hipótese presente com evidência e ausente sem
+evidência/sem sinal/sem coleta), recusa de 100% fora da allowlist
+com auditoria em teste, contrato verde nos dois adaptadores
+sintéticos incluindo timeout e banco indisponível, suíte 68/68 e
+regressão mantida (eval v1 34/35 pela variância conhecida, eval v2
+49/60). Primeira rodada fez 15/21 por evidência grande demais para
+o contexto do modelo; correção genérica de pipeline registrada.
+Detalhes em [`docs/dba-agent.md`](dba-agent.md) e
+[`docs/eval-fase-c.md`](eval-fase-c.md).
+
 **Escopo**
 - Interface de coletor de banco: contrato mínimo (executar consulta
   aprovada por identificador, devolver resultado estruturado e

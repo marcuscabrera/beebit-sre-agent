@@ -197,7 +197,7 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-test_agente test_fase_a test_fase_b -v` — 50 testes.
+test_agente test_fase_a test_fase_b test_fase_c -v` — 68 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
@@ -236,6 +236,45 @@ alternava o modelo servido e pagava recarga (no MoE do estudo,
   Combinação padrão é a menor; modelo maior residente é opt-in com
   custo de RAM explícito (MoE ~19,3 GB de RSS no estudo — fora do
   padrão).
+
+## DBA Agent somente leitura (Fase C da v2)
+
+Primeiro especialista sobre a base segura: coleta evidência de banco
+por consultas aprovadas nomeadas e só afirma hipótese citando a
+evidência. Neste repo tudo é sintético — nenhum conector real,
+nenhuma credencial, nenhum host.
+
+- **Interface de coletor** (`agente/coletor_banco.py`): execução só
+  por identificador do catálogo, sempre via allowlist + auditoria da
+  Fase A; timeout e limite de linhas aplicados pelo código, com
+  truncamento declarado; banco indisponível/timeout degrada
+  declarado, sem abortar e sem inventar hipótese.
+- **Catálogo v2** (`agente/catalogo-allowlist.json`): waits,
+  locks/blocking, sessões, saturação e replicação para PostgreSQL
+  (visões de atividade/estatísticas) e MSSQL (DMVs), com o SQL no
+  catálogo revisado como código — nunca SQL livre do modelo.
+  Catálogo editado com SQL mutável derruba a carga.
+- **Adaptadores sintéticos** (`agente/adaptadores_banco.py`):
+  fixtures por cenário (lock, wait, saturação, replicação atrasada,
+  saudável, indisponível, timeout) como referência executável da
+  interface. Adaptador real é escrito fora do repo, com privilégio
+  mínimo somente leitura como requisito —
+  [`docs/dba-agent.md`](docs/dba-agent.md).
+- **Gate de sinal + hipótese ancorada**: alerta sem sinal de banco
+  não aciona o especialista (zero consultas); com evidência, o
+  modelo responde JSON validado e hipótese sem evidência citada é
+  rejeitada; sem evidência coletável, silêncio declarado.
+- **Eval de banco com gabarito** (`eval/casos-banco.json` +
+  `eval/eval_banco.py`): **21/21**, medindo hipótese presente com
+  evidência e ausente sem evidência/sem sinal/sem coleta; regressão
+  v1/v2 mantida (34/35 variância conhecida, 49/60). Registro em
+  [`docs/eval-fase-c.md`](docs/eval-fase-c.md).
+
+```bash
+cd agente
+python3 coletor_banco.py --dialeto postgresql --cenario lock
+python3 -m unittest test_fase_c -v
+```
 
 ## Estrutura
 

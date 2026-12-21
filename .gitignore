@@ -6,6 +6,7 @@ models/
 # Índices e logs gerados em runtime
 agente/indice-runbooks.json
 agente/logs/*.log
+agente/logs/*.jsonl
 *.log
 
 # Python

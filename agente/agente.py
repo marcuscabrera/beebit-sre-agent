@@ -116,6 +116,7 @@ FERRAMENTAS = {
     "buscar_runbook": "busca runbooks locais (runbooks-exemplo/*.md) por termos do alerta",
     "ler_log": "lê as últimas linhas de um arquivo em logs/ (confinado, sem traversal)",
     "classificar": "classifica o alerta via BeeBit local, saída JSON validada por schema",
+    "coletar_banco": "DBA Agent (Fase C): consulta aprovada de banco por identificador do catálogo, via allowlist+auditoria; neste repo só adaptadores sintéticos (coletor_banco.py)",
 }
 
 

@@ -61,6 +61,30 @@ def contem_segredo(texto: str) -> bool:
     return mascarar_segredos(texto) != texto
 
 
+_NOMES_SENSIVEIS = ("password", "passwd", "pwd", "senha", "token",
+                    "secret", "api_key", "apikey", "credential", "auth")
+
+
+def mascarar_estrutura(valor):
+    """Mascara segredos numa estrutura (dict/list/str) de evidência.
+
+    Resultado de coletor (ex.: texto de consulta com literal sensível)
+    passa por aqui antes de prompt e de registro: valor de chave com
+    nome sensível vira máscara inteira; demais textos passam pelos
+    padrões de mascarar_segredos. Números/booleanos intactos.
+    """
+    if isinstance(valor, str):
+        return mascarar_segredos(valor)
+    if isinstance(valor, dict):
+        return {k: (MASCARA if any(p in str(k).lower()
+                                    for p in _NOMES_SENSIVEIS)
+                    else mascarar_estrutura(v))
+                for k, v in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [mascarar_estrutura(v) for v in valor]
+    return valor
+
+
 # ------------------------------------------------- sanitização anti-injection
 
 # Instruções embutidas dirigidas ao modelo. Neutraliza a instrução,
