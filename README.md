@@ -191,6 +191,11 @@ de qualquer prompt — contenção por prompt não é contenção:
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
 test_agente test_fase_a -v` — 34 testes.
 
+Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
+critério ≥ 50/60, aceita com ressalva registrada em
+[`docs/eval-fase-a.md`](docs/eval-fase-a.md) — injection neutralizado,
+defeito de negação no piso achado pelo eval e corrigido, e o ponto
+que falta endereçado para limiar de RAG ou escalonamento (Fase F).
 
 ## Estrutura
 

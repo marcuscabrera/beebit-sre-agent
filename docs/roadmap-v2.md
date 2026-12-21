@@ -93,6 +93,13 @@ Cada fase só começa com a anterior aceita pelos critérios medidos.
 
 ### Fase A — Base segura: anti-injection, allowlist e auditoria
 
+**Estado: entregue em 21/12/2026, aceita com ressalva.** Eval v1
+35/35 (34/35 na rodada final, variância) e eval v2 **49/60**, abaixo
+do critério ≥ 50/60: injection neutralizado (3/3 nos dois casos),
+defeito de negação no piso achado pelo eval e corrigido, e um caso
+sem impacto segue 0/3 por contaminação provável do contexto de RAG.
+Registro completo em [`docs/eval-fase-a.md`](eval-fase-a.md).
+
 **Escopo**
 - Sanitização determinística de alerta/log antes do LLM: remoção ou
   neutralização de instruções embutidas, delimitadores explícitos de
