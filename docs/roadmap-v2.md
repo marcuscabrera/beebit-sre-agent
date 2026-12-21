@@ -235,6 +235,21 @@ fora do repo, com privilégio mínimo documentado como requisito.
 
 ### Fase D — OS Admin Agent somente leitura (fixtures)
 
+**Estado: entregue em 21/12/2026, com ressalva registrada.** Eval
+de host com gabarito **28/30** (hipótese 9/10; serviço caído
+Linux/Windows, disco/inode, OOM, log com injection, saudável em
+silêncio, sem sinal com zero coletas, inacessível e coleta parcial
+degradando declarados), recusa de 100% fora da allowlist/comando
+livre/operação mutável com auditoria e interface sem verbo mutável
+provada em teste, contrato verde nos adaptadores Linux/Windows,
+suíte 85/85 e regressões mantidas (banco 21/21, eval v1 34/35 pela
+variância conhecida, eval v2 49/60). Ressalva: no caso de falhas de
+autenticação em massa o modelo pequeno não afirmou a hipótese com a
+evidência coletada (1/3); correções genéricas medidas e registradas
+sem iterar contra o gabarito. Detalhes em
+[`docs/os-admin-agent.md`](os-admin-agent.md) e
+[`docs/eval-fase-d.md`](eval-fase-d.md).
+
 **Escopo**
 - Interface de coletor de host: contrato mínimo (executar coleta
   aprovada por identificador, devolver resultado estruturado, erro

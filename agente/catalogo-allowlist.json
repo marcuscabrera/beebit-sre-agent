@@ -1,6 +1,6 @@
 {
- "versao": 2,
- "descricao": "Catalogo versionado de operacoes permitidas por coletor. Fase C: consultas nomeadas de banco (PostgreSQL/MSSQL) sobre fixtures sinteticas; exemplo-host aguarda a Fase D. Sem operacao no catalogo = nao existe. Somente leitura: nenhum verbo mutavel e aceito, mesmo se alguem editar este arquivo; consulta_sql precisa ser SELECT unico.",
+ "versao": 3,
+ "descricao": "Catalogo versionado de operacoes permitidas por coletor. Fase C: consultas nomeadas de banco (PostgreSQL/MSSQL) sobre fixtures sinteticas. Fase D: coletas nomeadas de host Linux/Windows sobre fixtures sinteticas. Sem operacao no catalogo = nao existe. Somente leitura: nenhum verbo mutavel e aceito, mesmo se alguem editar este arquivo; consulta_sql precisa ser SELECT unico e comando_coleta nao pode conter verbo mutavel nem metacaractere de shell.",
  "coletores": {
   "exemplo-banco": {
    "operacoes": {
@@ -181,6 +181,228 @@
       "servico": {
        "tipo": "texto",
        "padrao_regex": "^[a-zA-Z0-9_.-]{1,64}$"
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  },
+  "host-linux": {
+   "operacoes": {
+    "cpu_memoria_resumo": {
+     "descricao": "Load, CPU, memoria e swap do host Linux",
+     "comando_coleta": "leitura de /proc/loadavg e /proc/meminfo",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "disco_inode_resumo": {
+     "descricao": "Uso de disco e inodes por filesystem",
+     "comando_coleta": "df -P e df -i (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "processos_sockets_resumo": {
+     "descricao": "Top processos e sockets em escuta",
+     "comando_coleta": "ps aux e ss -tlnp (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "servicos_estado": {
+     "descricao": "Estado de servicos systemd e dependencias",
+     "comando_coleta": "systemctl show e systemctl list-dependencies (leitura)",
+     "parametros": {
+      "servico": {
+       "tipo": "texto",
+       "padrao_regex": "^[a-zA-Z0-9_.-]{1,64}$"
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "logs_recentes": {
+     "descricao": "Journal em janela curta",
+     "comando_coleta": "journalctl --since janela aprovada -n limite (leitura)",
+     "parametros": {
+      "janela_minutos": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 120,
+       "padrao": 30
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "kernel_oom_eventos": {
+     "descricao": "Eventos OOM e warnings de kernel",
+     "comando_coleta": "journalctl -k -p warning (leitura)",
+     "parametros": {
+      "janela_minutos": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 120,
+       "padrao": 30
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "rede_dns_resumo": {
+     "descricao": "Interfaces de rede e resolucao DNS",
+     "comando_coleta": "ip addr e leitura de /etc/resolv.conf",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    }
+   }
+  },
+  "host-windows": {
+   "operacoes": {
+    "cpu_memoria_resumo": {
+     "descricao": "Performance counters de CPU e memoria",
+     "comando_coleta": "Get-Counter de processador e memoria (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "disco_volume_resumo": {
+     "descricao": "Uso de disco por volume",
+     "comando_coleta": "Get-Volume (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "processos_conexoes_resumo": {
+     "descricao": "Processos e conexoes TCP",
+     "comando_coleta": "Get-Process e Get-NetTCPConnection (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "servicos_estado": {
+     "descricao": "Servicos Windows e dependencias",
+     "comando_coleta": "Get-Service e servicos dependentes (leitura)",
+     "parametros": {
+      "servico": {
+       "tipo": "texto",
+       "padrao_regex": "^[a-zA-Z0-9_.-]{1,64}$"
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "eventos_recentes": {
+     "descricao": "Event Viewer em janela curta",
+     "comando_coleta": "Get-WinEvent com janela aprovada (leitura)",
+     "parametros": {
+      "janela_minutos": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 120,
+       "padrao": 30
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "rede_dns_resumo": {
+     "descricao": "Interfaces de rede e resolucao DNS",
+     "comando_coleta": "Get-NetIPConfiguration (leitura)",
+     "parametros": {
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
+      }
+     },
+     "timeout_s": 5
+    },
+    "patch_autenticacao_resumo": {
+     "descricao": "Patch pendente e falhas de autenticacao recentes",
+     "comando_coleta": "Get-HotFix e eventos de logon falho (leitura)",
+     "parametros": {
+      "janela_minutos": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 120,
+       "padrao": 30
+      },
+      "limite_linhas": {
+       "tipo": "inteiro",
+       "minimo": 1,
+       "maximo": 100,
+       "padrao": 20
       }
      },
      "timeout_s": 5

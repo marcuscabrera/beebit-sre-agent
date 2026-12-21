@@ -94,7 +94,8 @@ class TestRecusaAllowlistBanco(unittest.TestCase):
 class TestCatalogoV2(unittest.TestCase):
     def test_catalogo_versao_2_e_sql_somente_leitura(self):
         catalogo = allowlist.carregar_catalogo()
-        self.assertEqual(catalogo["versao"], 2)
+        # Fase D subiu o catálogo para a v3 preservando o banco.
+        self.assertGreaterEqual(catalogo["versao"], 2)
         for coletor in ("banco-postgresql", "banco-mssql"):
             operacoes = catalogo["coletores"][coletor]["operacoes"]
             self.assertEqual(set(operacoes),

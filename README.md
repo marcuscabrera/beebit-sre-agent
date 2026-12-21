@@ -197,7 +197,7 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-test_agente test_fase_a test_fase_b test_fase_c -v` — 68 testes.
+test_agente test_fase_a test_fase_b test_fase_c test_fase_d -v` — 85 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
@@ -274,6 +274,42 @@ nenhuma credencial, nenhum host.
 cd agente
 python3 coletor_banco.py --dialeto postgresql --cenario lock
 python3 -m unittest test_fase_c -v
+```
+
+## OS Admin Agent somente leitura (Fase D da v2)
+
+Segundo especialista, espelhando o padrão do DBA Agent para host
+Linux/Windows. Neste repo tudo é sintético — zero execução remota,
+zero SSH/WinRM, zero credencial, zero host real.
+
+- **Interface de coletor** (`agente/coletor_host.py`): coleta só por
+  identificador do catálogo, via allowlist + auditoria; **nenhum
+  verbo mutável existe na interface** (reiniciar/matar/configurar/
+  comando livre), e o teste prova a ausência além da recusa.
+- **Catálogo v3**: coletas nomeadas Linux (`systemd`, `journal`,
+  disco/inode, OOM/kernel, rede/DNS) e Windows (Event Viewer,
+  counters, serviços/dependências, patch/autenticação), comando
+  aprovado revisado como código; catálogo adulterado com verbo
+  mutável derruba a carga.
+- **Adaptadores sintéticos** (`agente/adaptadores_host.py`):
+  fixtures por cenário, incluindo log com injection embutida,
+  coleta parcial e host inacessível. Adaptador real fora do repo,
+  com privilégio mínimo documentado —
+  [`docs/os-admin-agent.md`](docs/os-admin-agent.md).
+- **Gate de sinal + hipótese ancorada + log não confiável**: sem
+  sinal de host, zero coletas; toda saída passa por mascaramento e
+  sanitização anti-injection antes do LLM.
+- **Eval de host com gabarito** (`eval/casos-host.json` +
+  `eval/eval_host.py`): **28/30**, com ressalva registrada no caso
+  de falhas de autenticação (modelo pequeno não afirmou a hipótese
+  com a evidência coletada); regressões mantidas (banco 21/21,
+  v1 34/35, v2 49/60). Registro em
+  [`docs/eval-fase-d.md`](docs/eval-fase-d.md).
+
+```bash
+cd agente
+python3 coletor_host.py --sistema linux --cenario disco
+python3 -m unittest test_fase_d -v
 ```
 
 ## Estrutura

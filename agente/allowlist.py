@@ -44,9 +44,7 @@ def carregar_catalogo(caminho: Path | str = CATALOGO_PADRAO) -> dict:
     for coletor, dados in catalogo["coletores"].items():
         for operacao, contrato in dados.get("operacoes", {}).items():
             sql = contrato.get("consulta_sql")
-            if sql is None:
-                continue
-            if (not isinstance(sql, str)
+            if sql is not None and (not isinstance(sql, str)
                     or not sql.strip().lower().startswith("select")
                     or ";" in sql or "--" in sql
                     or _VERBOS_MUTAVEIS.search(sql)):
@@ -57,6 +55,17 @@ def carregar_catalogo(caminho: Path | str = CATALOGO_PADRAO) -> dict:
             if not isinstance(timeout, (int, float)) or timeout <= 0:
                 raise ValueError(
                     f"timeout_s invalido: {coletor}/{operacao}")
+            # Coleta de host (Fase D): comando aprovado nomeado, nunca
+            # comando livre do modelo. Verbo mutável ou metacaractere
+            # de shell embutido derruba a carga, mesmo padrão do SQL.
+            comando = contrato.get("comando_coleta")
+            if comando is not None and (
+                    not isinstance(comando, str) or not comando.strip()
+                    or _VERBOS_MUTAVEIS.search(comando)
+                    or re.search(r"[;|&><`$\n\r]", comando)):
+                raise ValueError(
+                    f"comando_coleta fora do padrao somente leitura: "
+                    f"{coletor}/{operacao}")
     return catalogo
 
 
