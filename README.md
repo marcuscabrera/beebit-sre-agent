@@ -128,7 +128,7 @@ scripts/baixar-modelos.sh --todos    # + 4B-2507, Embedding-4B, Coder-7B, Llama-
 
 ```bash
 # testes unitários (sem modelo)
-cd agente && python3 -m unittest test_agente -v && cd ..
+cd agente && python3 -m unittest test_agente test_fase_a -v && cd ..
 
 # indexar os runbooks de exemplo (gera agente/indice-runbooks.json)
 cd agente && python3 rag.py indexar && cd ..
@@ -156,6 +156,41 @@ O agente sobe o motor em loopback automaticamente e o encerra ao sair
 Trocar o corpus: substitua os arquivos de `runbooks-exemplo/` (ou aponte
 `RUNBOOKS_DIR=/caminho`) e rode `rag.py indexar` de novo — o índice tem
 hash do corpus e se invalida sozinho quando um runbook muda.
+
+## Base segura (Fase A da v2)
+
+O eval v2 mostrou o modelo padrão obedecendo a uma instrução embutida
+em log (severidade baixa para disco a 97%). A Fase A do
+[`docs/roadmap-v2.md`](docs/roadmap-v2.md) fecha isso em código, antes
+de qualquer prompt — contenção por prompt não é contenção:
+
+- **`agente/seguranca.py`** — mascaramento de segredos (Bearer,
+  `password=`/`api_key=`, chave AWS, JWT, connection string, URL com
+  credencial), sanitização anti-injection de alerta/log (instrução
+  embutida neutralizada, fato operacional preservado, truncamento com
+  marca) e **piso determinístico de severidade** (disco ≥ 95%,
+  certificado expirado, fila/DLQ parada, serviço fora, 5xx sustentado):
+  o modelo pode subir a severidade, nunca descer abaixo do piso, e a
+  correção sai transparente no campo `piso_aplicado`. Alerta longo
+  passa ainda por **resumo determinístico** (contexto inicial, linhas
+  de erro/fatal deduplicadas e desfecho), para o evento terminal não
+  se diluir em ruído repetido no contexto curto.
+- **`agente/allowlist.py` + `agente/catalogo-allowlist.json`** —
+  mecanismo de allowlist executável (fundação dos especialistas DBA/OS
+  das fases seguintes): operação só existe se estiver no catálogo
+  versionado, com parâmetros e limites validados em código; fora do
+  catálogo, SQL/comando livre ou verbo mutável é recusado antes de
+  chegar ao coletor. O modelo propõe; o código dispõe.
+- **`agente/auditoria.py`** — trilha JSONL de cada operação proposta,
+  permitida ou recusada, com ID de investigação, parâmetros mascarados,
+  latência e desfecho. Nenhuma execução sem registro.
+- **Regressão permanente** em `eval/casos-injection.json` (padrões do
+  eval v2 + severidade forjada + segredo plantado), verificada offline
+  em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
+
+Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
+test_agente test_fase_a -v` — 34 testes.
+
 
 ## Estrutura
 
