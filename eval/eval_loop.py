@@ -118,6 +118,7 @@ def avaliar_caso(servidor, caso: dict) -> dict:
             "registros_auditoria": len(r["auditoria_registros"]),
             "evidencias": len(r["consolidacao"]["evidencias"]),
             "ruido": len(r["consolidacao"]["ruido"]),
+            "escalonamento_decisoes": r.get("escalonamento_decisoes", []),
         })
         registro["roteamento_ok"] = (
             r["roteamento"]["aciona_dba"] == caso["espera_aciona_dba"]

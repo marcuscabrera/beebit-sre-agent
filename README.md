@@ -197,7 +197,7 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-discover -p 'test_*.py' -v` — 109 testes.
+discover -p 'test_*.py' -v` — 129 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
@@ -364,6 +364,47 @@ cd agente
 python3 -m unittest test_fase_e -v
 cd ..
 python3 eval/eval_loop.py   # com os residentes em loopback
+```
+
+## Escalonamento de modelo (Fase F da v2)
+
+O 1.7B tria tudo; o 4B-Instruct-2507 entra só quando a **primeira
+resposta** mostra sinal objetivo de baixa confiança e o prompt cabe
+no orçamento. Quem decide é o código, não o LLM.
+
+- **Gatilhos determinísticos** (`agente/escalonamento.py`): schema
+  inválido, severidade abaixo do piso da Fase A, ausência de impacto
+  declarada com severidade acima de baixa, dados insuficientes
+  indevido, causa genérica, ação mutável, hipótese de especialista
+  negada apesar de evidência forte ou afirmada sem evidência.
+  Elegibilidade: prompt total ≤ 6.000 caracteres.
+- **Terceiro residente opt-in**: papel `escalado` em
+  `127.0.0.1:11501` (`BEEBIT_COM_ESCALADO=1
+  scripts/subir-residentes.sh`, ou `--escalonamento` na CLI do
+  agente), health check de modelo como nos outros papéis, timeout
+  próprio de 180 s e piso de orçamento de saída de 512 tokens (o
+  modelo maior é mais verboso; com o orçamento do padrão ele
+  truncava o JSON — defeito achado e corrigido com ablação).
+- **Fallback marcado**: escalado indisponível, timeout ou resposta
+  inválida ⇒ vale a resposta do padrão, marcada como não escalonada,
+  com degradação declarada no resultado e no loop. Cada decisão
+  (escalou ou não, gatilhos, latências, desfecho) vai para a trilha
+  de auditoria sem texto bruto.
+- **Medido** (`eval/eval_escalonamento.py`, com × sem nos conjuntos
+  congelados): v2 49/60 → **55/60** escalando 6/20 (mediana
+  escalado 11,7 s × 4,3 s padrão), host 28/30 → **30/30** (1/10),
+  loop 30/30 (1/10), banco 21/21 (0/7); as ressalvas
+  `fora-de-escopo` (0/3 → 3/3) e `windows-autenticacao` isolado
+  (1/3 → 3/3) fecharam nesta medição, sem regressão de caso.
+  Registro em [`docs/eval-fase-f.md`](docs/eval-fase-f.md); desenho
+  e gatilhos em [`docs/escalonamento.md`](docs/escalonamento.md).
+
+```bash
+scripts/baixar-modelos.sh --todos   # inclui o 4B com SHA-256
+BEEBIT_COM_ESCALADO=1 scripts/subir-residentes.sh
+cd agente && python3 agente.py --escalonamento triagem --alerta "..."
+python3 -m unittest test_fase_f -v
+cd .. && python3 eval/eval_escalonamento.py
 ```
 
 ## Estrutura

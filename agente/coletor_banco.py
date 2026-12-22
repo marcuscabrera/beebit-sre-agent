@@ -337,6 +337,8 @@ def _hipotese_do_modelo(servidor, alerta_limpo: str,
         try:
             hipotese = validar_hipotese(agente.extrair_json(texto))
             hipotese["tentativas"] = tentativa
+            # Fase F: decisao de escalonamento (ou None sem wrapper)
+            hipotese["escalonamento"] = resposta.get("_escalonamento")
             return hipotese
         except (ValueError, json.JSONDecodeError) as e:
             ultimo_erro = e

@@ -49,6 +49,7 @@ def avaliar_caso(servidor, caso: dict) -> dict:
             "coletas_executadas": len(adaptador.chamadas),
             "registros_auditoria": len(trilha.registros),
             "tentativas": r.get("tentativas"),
+            "escalonamento": r.get("escalonamento"),
         })
         texto = agente._normalizar(
             r["causa_provavel"] + " " + r["evidencia_citada"])

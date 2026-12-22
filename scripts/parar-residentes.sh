@@ -38,5 +38,6 @@ parar() {  # $1=papel $2=modelo
   echo "$papel: parado (pid $pid)"
 }
 
+parar escalado "${BEEBIT_ESCALADO_MODELO:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}"
 parar embedding "${BEEBIT_EMBEDDING_MODELO:-Qwen3-Embedding-0.6B-Q8_0.gguf}"
 parar chat "${BEEBIT_CHAT_MODELO:-Qwen3-1.7B-Q4_K_M.gguf}"

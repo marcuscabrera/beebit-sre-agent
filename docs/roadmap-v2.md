@@ -384,6 +384,18 @@ AVX2; limiar de "prompt curto" calibrado numa arquitetura quebra na
 outra. Mitigação: limiar em tokens + orçamento de tempo medido por
 hardware, não constante mágica.
 
+**Estado** — entregue e medida na VM x86_64 com os três residentes:
+v2 49/60 → **55/60** (escalou 6/20, mediana escalado 11,7 s ×
+4,3 s padrão), host 28/30 → **30/30** (1/10), loop 30/30 (1/10) e
+banco 21/21 (0/7); as duas ressalvas abertas fecharam nesta
+medição (`fora-de-escopo` 0/3 → 3/3, `windows-autenticacao`
+1/3 → 3/3 isolado), fallback com escalado indisponível provado e
+marcado, decisão auditada em 100% das chamadas. Defeito achado
+pela medição (orçamento de saída do padrão truncava o JSON do 4B)
+corrigido com ablação. Registro em
+[`docs/eval-fase-f.md`](eval-fase-f.md); desenho em
+[`docs/escalonamento.md`](escalonamento.md).
+
 ### Fase G — Fonte de alertas somente leitura plugável
 
 **Escopo**

@@ -415,6 +415,10 @@ def investigar_loop(servidor, alerta: str, dba=None, os_admin=None,
     inicio = time.time()
     investigacao_id = auditoria.novo_id_investigacao()
     trilha = trilha or auditoria.TrilhaAuditoria(caminho=None)
+    # Fase F: decisoes de escalonamento entram na mesma trilha/ID.
+    if hasattr(servidor, "definir_contexto_auditoria"):
+        servidor.definir_contexto_auditoria(trilha, investigacao_id)
+    decisoes_inicio = len(getattr(servidor, "decisoes", []))
     alerta_limpo = seguranca.preparar_nao_confiavel(
         alerta.strip()[:agente.MAX_ALERTA], limite=agente.MAX_ALERTA)
     eventos = []
@@ -450,6 +454,10 @@ def investigar_loop(servidor, alerta: str, dba=None, os_admin=None,
                f"triagem: {triagem['causa_provavel']}")
         if triagem.get("degradacao_rag"):
             degradacoes.append(f"RAG: {triagem['degradacao_rag']}")
+        esc = triagem.get("escalonamento") or {}
+        if esc.get("degradacao_escalonamento"):
+            degradacoes.append(
+                f"escalonamento: {esc['degradacao_escalonamento']}")
     except Exception as e:  # schema/modelo: lacuna, não aborto
         degradacao_triagem = (f"triagem indisponível "
                               f"({type(e).__name__}: {e}); severidade "
@@ -506,6 +514,11 @@ def investigar_loop(servidor, alerta: str, dba=None, os_admin=None,
                        confianca="baixa")
                 continue
             resultados[especialista] = resultado
+            esc = resultado.get("escalonamento") or {}
+            if esc.get("degradacao_escalonamento"):
+                degradacoes.append(
+                    "escalonamento: "
+                    f"{esc['degradacao_escalonamento']}")
             chave_hip = ("hipotese_banco" if especialista == "dba"
                          else "hipotese_host")
             evento("especialista", rotulo,
@@ -671,6 +684,8 @@ def investigar_loop(servidor, alerta: str, dba=None, os_admin=None,
         "lacunas": lacunas,
         "relatorio_md": md,
         "relatorio_erros": erros,
+        "escalonamento_decisoes": list(
+            getattr(servidor, "decisoes", []))[decisoes_inicio:],
         "auditoria_registros": list(trilha.registros),
         "segundos": round(time.time() - inicio, 3),
     }

@@ -10,6 +10,7 @@
 # este script é para deixar os dois no ar entre comandos (plantão/lab).
 #
 # Overrides: BEEBIT_DIR, BEEBIT_CHAT_MODELO, BEEBIT_EMBEDDING_MODELO,
+# BEEBIT_COM_ESCALADO=1 sobe tambem o escalado 4B (Fase F) em 11501,
 # BEEBIT_CHAT_URL, BEEBIT_EMBEDDING_URL (porta extraída da URL),
 # BEEBIT_CHAT_THREADS (4), BEEBIT_EMBEDDING_THREADS (2).
 set -euo pipefail
@@ -94,3 +95,8 @@ subir chat "${BEEBIT_CHAT_MODELO:-Qwen3-1.7B-Q4_K_M.gguf}" \
 subir embedding "${BEEBIT_EMBEDDING_MODELO:-Qwen3-Embedding-0.6B-Q8_0.gguf}" \
   "$(porta_da_url "${BEEBIT_EMBEDDING_URL:-}" 11500)" \
   "${BEEBIT_EMBEDDING_THREADS:-2}"
+if [[ "${BEEBIT_COM_ESCALADO:-0}" == "1" ]]; then
+  subir escalado "${BEEBIT_ESCALADO_MODELO:-Qwen3-4B-Instruct-2507-Q4_K_M.gguf}" \
+    "$(porta_da_url "${BEEBIT_ESCALADO_URL:-}" 11501)" \
+    "${BEEBIT_ESCALADO_THREADS:-4}"
+fi

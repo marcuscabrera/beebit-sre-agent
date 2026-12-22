@@ -44,8 +44,10 @@ RUNBOOKS_DIR = Path(os.environ.get("RUNBOOKS_DIR",
 EVAL_DIR = RAIZ / "eval"
 MODELO_PADRAO = "Qwen3-1.7B-Q4_K_M.gguf"
 MODELO_EMBEDDING_PADRAO = "Qwen3-Embedding-0.6B-Q8_0.gguf"
+MODELO_ESCALADO_PADRAO = "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
 PORTA = 11499
 PORTA_EMBEDDING = 11500
+PORTA_ESCALADO = 11501
 API = f"http://127.0.0.1:{PORTA}"  # compat: endpoint de chat padrão
 # Papel -> (modelo padrão, porta padrão, threads padrão). Chat e
 # embedding residentes em processos separados (Fase B): a triagem com
@@ -53,6 +55,9 @@ API = f"http://127.0.0.1:{PORTA}"  # compat: endpoint de chat padrão
 PAPEIS = {
     "chat": (MODELO_PADRAO, PORTA, 4),
     "embedding": (MODELO_EMBEDDING_PADRAO, PORTA_EMBEDDING, 2),
+    # Fase F: modelo maior residente para escalonamento seletivo
+    # (escalonamento.py); opt-in, degrada declarado se ausente.
+    "escalado": (MODELO_ESCALADO_PADRAO, PORTA_ESCALADO, 4),
 }
 HOSTS_LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 SEVERIDADES = {"alta", "media", "baixa"}
@@ -118,6 +123,7 @@ FERRAMENTAS = {
     "classificar": "classifica o alerta via BeeBit local, saída JSON validada por schema",
     "coletar_banco": "DBA Agent (Fase C): consulta aprovada de banco por identificador do catálogo, via allowlist+auditoria; neste repo só adaptadores sintéticos (coletor_banco.py)",
     "coletar_host": "OS Admin Agent (Fase D): coleta aprovada de host Linux/Windows por identificador do catálogo, via allowlist+auditoria, sem verbo mutável na interface; neste repo só adaptadores sintéticos (coletor_host.py)",
+    "escalonar_modelo": "Escalonamento (Fase F): 1.7B tria tudo; gatilhos determinísticos de baixa confiança + prompt curto escalam para o 4B residente em 127.0.0.1:11501, com timeout, fallback marcado e decisão auditada; o LLM não decide escalar (escalonamento.py)",
     "investigar_loop": "Loop de investigação (Fase E): triagem + roteador determinístico de sinais (o LLM não escolhe especialista) + especialistas DBA/OS com agregados determinísticos + consolidação citada + relatório de 9 seções validado; degradação declarada, A/B com/sem especialista (roteador.py, consolidacao.py, relatorio.py)",
 }
 
@@ -285,8 +291,9 @@ class ServidorBeeBit:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
 
-    def chat(self, mensagens: list[dict], max_tokens: int = 220) -> dict:
-        if self.papel != "chat":
+    def chat(self, mensagens: list[dict], max_tokens: int = 220,
+             timeout: int = 300) -> dict:
+        if self.papel not in ("chat", "escalado"):
             raise RuntimeError(
                 f"chat() chamado no servidor de {self.papel}; cada "
                 "papel fala só com o seu endpoint")
@@ -295,7 +302,7 @@ class ServidorBeeBit:
             "messages": mensagens,
             "max_tokens": max_tokens,
             "temperature": 0,
-        }, timeout=300)
+        }, timeout=timeout)
 
     def gerar_embedding(self, texto: str) -> list[float]:
         if self.papel != "embedding":
@@ -344,8 +351,10 @@ class Residentes:
     def modelo(self) -> str:
         return self.chat_srv.modelo
 
-    def chat(self, mensagens: list[dict], max_tokens: int = 220) -> dict:
-        return self.chat_srv.chat(mensagens, max_tokens=max_tokens)
+    def chat(self, mensagens: list[dict], max_tokens: int = 220,
+             timeout: int = 300) -> dict:
+        return self.chat_srv.chat(mensagens, max_tokens=max_tokens,
+                                  timeout=timeout)
 
     def __enter__(self):
         self.chat_srv.__enter__()
@@ -533,7 +542,9 @@ def triar(servidor: ServidorBeeBit, alerta: str) -> dict:
                 "fonte_runbook": runbooks[0]["fonte"] if runbooks else None,
                 "score_rag": score_rag,
                 "degradacao_rag": degradacao_rag,
-                "modelo": servidor.modelo,
+                "modelo": (resposta.get("_escalonamento") or {}).get(
+                    "modelo_respondeu") or servidor.modelo,
+                "escalonamento": resposta.get("_escalonamento"),
                 "tentativas": tentativa,
                 "segundos": round(time.time() - inicio, 1),
                 "tok_s": stats.get("tok_s"),
@@ -566,10 +577,19 @@ def _ler_alerta(args) -> str:
 
 
 def _servidor(args):
-    """Residentes (padrão, Fase B) ou processo único legado com troca
-    de modelo (--processo-unico, mantido para medição antes/depois)."""
+    """Residentes (padrão, Fase B), residentes + escalonamento
+    seletivo para o 4B (--escalonamento, Fase F) ou processo único
+    legado com troca de modelo (--processo-unico, medição)."""
     if getattr(args, "processo_unico", False):
         return ServidorBeeBit(args.modelo, manter=args.manter_servidor)
+    if getattr(args, "escalonamento", False) or \
+            os.environ.get("BEEBIT_ESCALONAMENTO") == "1":
+        import escalonamento
+        return escalonamento.ServidorEscalonado(
+            Residentes(modelo_chat=args.modelo,
+                       manter=args.manter_servidor),
+            ServidorBeeBit(papel="escalado",
+                           manter=args.manter_servidor))
     return Residentes(modelo_chat=args.modelo,
                       manter=args.manter_servidor)
 
@@ -661,6 +681,10 @@ def main() -> int:
                              f"ou {MODELO_PADRAO})")
     parser.add_argument("--manter-servidor", action="store_true",
                         help="não encerra os residentes ao sair")
+    parser.add_argument("--escalonamento", action="store_true",
+                        help="escalonamento seletivo 1.7B->4B residente "
+                             "em 127.0.0.1:11501 (Fase F); 4B ausente "
+                             "degrada declarado")
     parser.add_argument("--processo-unico", action="store_true",
                         help="legado: chat+embedding num processo só, com "
                              "troca/recarga de modelo por chamada")
