@@ -115,8 +115,8 @@ def gerar_relatorio(ctx: dict) -> str:
                       "e relatório, para comparação com a rodada com "
                       "especialistas do mesmo caso.")
     linhas.append(
-        f"- Causa raiz mais provável: {causa.get('texto', 'não '
-        'determinada')} (Classificação: "
+        f"- Causa raiz mais provável: "
+        f"{causa.get('texto', 'não determinada')} (Classificação: "
         f"{causa.get('classificacao', 'Possível')}; confiança "
         f"{causa.get('confianca', 'baixa')} — "
         f"{causa.get('motivo_confianca', 'evidência limitada')}).")
