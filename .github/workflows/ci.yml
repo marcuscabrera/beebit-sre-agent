@@ -1,0 +1,64 @@
+name: CI
+
+# Gate de PR/push da v2 (Fase H): suíte offline completa + eval
+# determinístico sem modelo. Sem download de modelo e sem rede além
+# de checkout/setup — qualidade de LLM não é medida aqui (ver
+# eval-modelo.yml, manual/agendado, fora do caminho de PR).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: testes (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Sintaxe Python e shell
+        run: |
+          python3 -m compileall -q agente eval
+          bash -n scripts/*.sh
+      - name: Suíte offline completa (stdlib pura, sem modelo)
+        working-directory: agente
+        run: python3 -m unittest discover -p 'test_*.py' -v
+      - name: Validar JSONs do eval e catálogo da allowlist
+        run: python3 eval/validar_artefatos.py
+      - name: Varredura genérica de segredo
+        run: python3 eval/validar_artefatos.py --segredos
+
+  eval-offline:
+    name: eval determinístico offline (sem LLM)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Eval offline contra limiares versionados
+        run: |
+          python3 eval/eval_offline.py | tee placar-offline.txt
+          {
+            echo '## Eval determinístico offline'
+            echo '```'
+            cat placar-offline.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

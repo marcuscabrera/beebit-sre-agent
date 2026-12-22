@@ -1,0 +1,70 @@
+name: Eval com modelo real
+
+# Eval completo com BeeBit + modelos do caminho padrão (1.7B,
+# embedding 0.6B, 4B do escalonamento), somente em loopback.
+# Manual/agendado: nunca bloqueia PR. Falha aqui é sinal para
+# investigar (variância × regressão), não trava de merge.
+# Placar comparado aos limiares com tolerância declarada em
+# eval/limiares-ci.json e publicado como artefato da execução.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # segundas 06:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-modelo
+  cancel-in-progress: false
+
+jobs:
+  eval-modelo:
+    name: eval completo (modelo real, loopback)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Cache de modelos (chave inclui os checksums esperados)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: beebit/models
+          key: modelos-${{ hashFiles('scripts/baixar-modelos.sh') }}
+      # O script confere SHA-256 de cada modelo mesmo com cache
+      # quente; cache nunca mascara checksum divergente.
+      - name: Baixar/conferir modelos do caminho padrão
+        run: bash scripts/baixar-modelos.sh --escalado
+      # O motor não é redistribuído neste repo (AGPL-3.0, upstream):
+      # compila do fonte oficial, como no README.
+      - name: Compilar o motor BeeBit do upstream
+        run: |
+          git clone --depth 1 https://github.com/layer8labs8/beebit /tmp/beebit-src
+          (cd /tmp/beebit-src && cargo build --release --bin beebit)
+          mkdir -p beebit && cp /tmp/beebit-src/target/release/beebit beebit/
+      - name: Subir residentes em loopback (chat, embedding, escalado)
+        env:
+          BEEBIT_COM_ESCALADO: "1"
+        run: bash scripts/subir-residentes.sh
+      - name: Rodar evals completos
+        run: |
+          mkdir -p placar
+          python3 eval/eval_fixo.py --modelos Qwen3-1.7B-Q4_K_M.gguf 2>&1 | tee placar/v1.txt
+          python3 eval/eval_escalonamento.py 2>&1 | tee placar/escalonamento.txt
+          python3 eval/eval_banco.py 2>&1 | tee placar/banco.txt
+          python3 eval/eval_host.py 2>&1 | tee placar/host.txt
+          python3 eval/eval_loop.py 2>&1 | tee placar/loop.txt
+          python3 eval/eval_fonte.py 2>&1 | tee placar/fonte.txt
+      - name: Parar residentes
+        if: always()
+        run: bash scripts/parar-residentes.sh
+      - name: Publicar placar como artefato
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: placar-eval-modelo-${{ github.run_id }}
+          path: placar/
+          retention-days: 90

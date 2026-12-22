@@ -1,5 +1,7 @@
 # beebit-sre-agent
 
+[![CI](https://github.com/marcuscabrera/beebit-sre-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/marcuscabrera/beebit-sre-agent/actions/workflows/ci.yml)
+
 Agente de suporte SRE **somente leitura** rodando 100% local em CPU, com
 modelo pequeno self-hosted e custo zero por token: triagem de alertas com
 JSON validado, RAG de runbooks com citação e rascunho de post-mortem
@@ -457,6 +459,23 @@ python3 agente.py investigar --fonte alertas.jsonl
 python3 -m unittest test_fase_g -v
 cd .. && python3 eval/eval_fonte.py
 ```
+
+## CI e eval — o que cada job prova
+
+| Job | Quando roda | O que prova | O que não prova |
+|---|---|---|---|
+| `CI` (padrão) | push/PR na `main` | Suíte offline completa (matriz Python 3.11–3.13), JSONs/catálogo válidos, varredura genérica de segredo e eval determinístico offline (injection, roteamento, catálogo somente-leitura) contra `eval/limiares-ci.json` | Qualidade do LLM |
+| `Eval com modelo real` | manual (`workflow_dispatch`) e semanal | Evals completos com BeeBit + modelos em loopback, placar como artefato comparado aos limiares com tolerância declarada | Não bloqueia PR; falha é sinal para investigar |
+
+Localmente, os mesmos comandos do CI padrão:
+
+```bash
+cd agente && python3 -m unittest discover -p 'test_*.py'
+python3 eval/validar_artefatos.py
+python3 eval/eval_offline.py
+```
+
+Números finais da v2 e ressalvas históricas: `CHANGELOG.md`.
 
 ## Estrutura
 

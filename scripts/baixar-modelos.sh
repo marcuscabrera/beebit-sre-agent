@@ -5,6 +5,7 @@
 #
 # Uso:
 #   scripts/baixar-modelos.sh              # mínimo p/ rodar: chat + embedding
+#   scripts/baixar-modelos.sh --escalado   # mínimo + 4B-2507 (escalonamento, Fase F)
 #   scripts/baixar-modelos.sh --todos      # + 4B-2507, Embedding-4B, Coder-7B,
 #                                          #   Llama-3.1-8B, MoE 30B-A3B (~35 GB no total)
 #   BEEBIT_DIR=/caminho scripts/baixar-modelos.sh
@@ -31,6 +32,8 @@ EXTRAS=(
 LISTA=("${MINIMO[@]}")
 if [[ "${1:-}" == "--todos" ]]; then
   LISTA+=("${EXTRAS[@]}")
+elif [[ "${1:-}" == "--escalado" ]]; then
+  LISTA+=("${EXTRAS[0]}")  # só o Qwen3-4B-Instruct-2507
 fi
 
 for item in "${LISTA[@]}"; do

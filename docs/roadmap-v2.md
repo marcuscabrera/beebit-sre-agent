@@ -439,6 +439,14 @@ interface sem verbo de escrita provada em teste, suíte offline
 
 ### Fase H — Eval no CI e release v0.2.0
 
+**Estado** — preparada, aguardando push e CI verde: CI padrão com
+suíte offline na matriz 3.11–3.13, validação de JSONs, varredura
+genérica de segredo e eval determinístico offline contra limiares
+versionados; eval com modelo real manual/agendado fora do PR;
+changelog e notas da v0.2.0 com os números de A–G. Registro em
+[`docs/eval-fase-h.md`](eval-fase-h.md). A v2 só se declara fechada
+após CI verde na `main`; tag/release `v0.2.0` com gate próprio.
+
 **Escopo**
 - GitHub Actions rodando, a cada push/PR: testes unitários e de
   contrato (incluindo recusas de allowlist), validação de JSONs do
