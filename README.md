@@ -197,7 +197,7 @@ de qualquer prompt — contenção por prompt não é contenção:
   em `agente/test_fase_a.py` junto dos testes de recusa da allowlist.
 
 Testes (sem modelo, sem rede): `cd agente && python3 -m unittest
-discover -p 'test_*.py' -v` — 129 testes.
+discover -p 'test_*.py' -v` — 148 testes.
 
 Resultado medido da fase: eval v1 35/35 e eval v2 49/60, abaixo do
 critério ≥ 50/60, aceita com ressalva registrada em
@@ -405,6 +405,57 @@ BEEBIT_COM_ESCALADO=1 scripts/subir-residentes.sh
 cd agente && python3 agente.py --escalonamento triagem --alerta "..."
 python3 -m unittest test_fase_f -v
 cd .. && python3 eval/eval_escalonamento.py
+```
+
+## Fonte de alertas somente leitura (Fase G da v2)
+
+A porta de entrada estruturada: o alerta deixa de ser só texto
+livre e entra por uma interface de fonte **somente leitura**, sem
+mudar a assinatura de `triar`/`investigar_loop`. Neste repo tudo é
+sintético — sem rede, sem credencial, sem endpoint.
+
+- **Schema normalizado** (`agente/fonte_alertas.py`): `id`,
+  `origem`, `nome`, `estado` (`firing`/`resolved`), `inicio`/`fim`
+  UTC ISO 8601 (sem fuso ou futuro além de 300 s recusa legível
+  por campo), `severidade_origem` opcional (não substitui piso
+  nem triagem), `labels` com limite e `texto` com truncamento
+  marcado acima de 4.000 caracteres. Campo extra desconhecido é
+  preservado em `extras` mascarado — nunca vira instrução.
+- **Interface sem verbo de escrita**: `listar(janela)` devolve
+  bruto estruturado e `ler_desde(cursor)` é opcional; ack,
+  silence e resolve na fonte não existem na interface, provado em
+  teste por inspeção. Adaptador sintético de arquivo JSON/JSONL
+  local, com lote misto (item inválido recusado legível, demais
+  processam) e cursor por offset de linha.
+- **Normalização e dedup no núcleo**, não no adaptador: chave
+  `origem + nome + labels estáveis` (voláteis ignoradas, lista
+  versionada), janela padrão de 900 s, duplicado agrupado com
+  contagem e primeira/última ocorrência citáveis, `resolved`
+  fecha e `firing` após `resolved` reabre, fora de ordem aceito e
+  marcado. Toda decisão (aceito/agrupado/resolvido/reaberto/
+  recusado) entra na auditoria da Fase A com o id de origem, sem
+  texto bruto.
+- **Injection/segredo em texto, labels ou extras** passa pela
+  Fase A na normalização e de novo no pipeline de `triar`;
+  origem/id/contagem aparecem no relatório de 9 seções como
+  evidência de entrada, sem alterar o schema.
+- **Medido** (`eval/casos-fonte.json` + `eval/eval_fonte.py`,
+  gabarito de 9 casos fechado antes da execução): **9/9** com
+  residentes e escalonamento, equivalência fonte × direto
+  (severidade alta, mesmo piso, roteamento `os` nos dois),
+  auditoria 100% das 18 decisões, mediana do caminho pela fonte
+  de 0,001 s/caso (leitura+validação+dedup) e de 8,5 s/caso com
+  triagem/investigação. Registro em
+  [`docs/eval-fase-g.md`](docs/eval-fase-g.md); desenho e como
+  escrever adaptador próprio fora do repo em
+  [`docs/fonte-alertas.md`](docs/fonte-alertas.md).
+
+```bash
+cd agente
+python3 agente.py triagem --fonte alertas.jsonl
+python3 agente.py investigar --fonte alertas.jsonl
+python3 -m unittest test_fase_g -v
+cd .. && python3 eval/eval_fonte.py
 ```
 
 ## Estrutura

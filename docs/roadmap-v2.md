@@ -426,6 +426,17 @@ demais amarra num fornecedor. Mitigação: contrato derivado do schema
 que o agente já consome, validado pelo adaptador sintético e pelos
 testes, não por especulação de integração.
 
+**Estado** — entregue e medida na VM x86_64 com os três residentes:
+gabarito de 9 casos **9/9** (equivalência fonte × direto,
+duplicado dentro/fora da janela, firing→resolved→firing, lote
+misto, timestamp/estado inválidos, injection+segredo em
+label/texto/extras, roteamento banco/host igual ao direto, payload
+gigante truncado com marca), auditoria de 100% das 18 decisões,
+interface sem verbo de escrita provada em teste, suíte offline
+148/148 e regressões mantidas (v1 34/35 pela variância conhecida, v2 49/60 → 55/60 com escalonamento, host 30/30, loop 30/30, banco 21/21). Registro em
+[`docs/eval-fase-g.md`](eval-fase-g.md); desenho em
+[`docs/fonte-alertas.md`](fonte-alertas.md).
+
 ### Fase H — Eval no CI e release v0.2.0
 
 **Escopo**

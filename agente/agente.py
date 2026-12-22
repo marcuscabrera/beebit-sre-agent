@@ -14,6 +14,8 @@ de leitura (buscar_runbook, ler_log) sem shell livre e sem mutação.
 Uso:
   python3 agente.py triagem --alerta "DiskUsageHigh host=... uso=94%"
   python3 agente.py triagem --arquivo alertas/disco.json
+  python3 agente.py triagem --fonte alertas.jsonl   # Fase G: fonte somente leitura
+  python3 agente.py investigar --fonte alertas.jsonl  # loop completo pela fonte
   echo "alerta..." | python3 agente.py triagem
   python3 agente.py perguntar "o que fazer com disco cheio?"
   python3 agente.py eval            # alertas sintéticos -> eval/resultados/fase1-resultados.json
@@ -124,6 +126,7 @@ FERRAMENTAS = {
     "coletar_banco": "DBA Agent (Fase C): consulta aprovada de banco por identificador do catálogo, via allowlist+auditoria; neste repo só adaptadores sintéticos (coletor_banco.py)",
     "coletar_host": "OS Admin Agent (Fase D): coleta aprovada de host Linux/Windows por identificador do catálogo, via allowlist+auditoria, sem verbo mutável na interface; neste repo só adaptadores sintéticos (coletor_host.py)",
     "escalonar_modelo": "Escalonamento (Fase F): 1.7B tria tudo; gatilhos determinísticos de baixa confiança + prompt curto escalam para o 4B residente em 127.0.0.1:11501, com timeout, fallback marcado e decisão auditada; o LLM não decide escalar (escalonamento.py)",
+    "fonte_alertas": "Fonte de alertas (Fase G): schema normalizado validado + interface somente leitura sem verbo de escrita + adaptador sintetico JSON/JSONL + dedup deterministica por janela com contagem citavel; injection/segredo em texto/labels/extras passa pela Fase A; triar/investigar_loop reusados sem mudar assinatura (fonte_alertas.py)",
     "investigar_loop": "Loop de investigação (Fase E): triagem + roteador determinístico de sinais (o LLM não escolhe especialista) + especialistas DBA/OS com agregados determinísticos + consolidação citada + relatório de 9 seções validado; degradação declarada, A/B com/sem especialista (roteador.py, consolidacao.py, relatorio.py)",
 }
 
@@ -594,10 +597,66 @@ def _servidor(args):
                       manter=args.manter_servidor)
 
 
+def _processar_fonte_cli(args):
+    """Fase G: le a fonte sintetica e processa no nucleo (validacao,
+    mascaramento, dedup, auditoria). Degradacao de fonte e declarada
+    no resumo, nao aborta com traceback."""
+    import fonte_alertas
+    nucleo = fonte_alertas.NucleoFonteAlertas(
+        janela_dedup_s=args.janela_dedup_segundos)
+    fonte = fonte_alertas.FonteArquivo(args.fonte)
+    resultado = nucleo.processar_fonte(fonte)
+    return fonte_alertas, resultado
+
+
 def cmd_triagem(args) -> int:
+    if getattr(args, "fonte", None):
+        fonte_alertas, resultado = _processar_fonte_cli(args)
+        saida = {"fonte": fonte_alertas.resumo_resultado(resultado),
+                 "resultados": []}
+        if resultado["aceitos"]:
+            with _servidor(args) as servidor:
+                saida["resultados"] = fonte_alertas.triar_grupos(
+                    servidor, resultado)
+        print(json.dumps(saida, ensure_ascii=False, indent=1))
+        return 1 if resultado.get("degradacao_fonte") else 0
     with _servidor(args) as servidor:
         resultado = triar(servidor, _ler_alerta(args))
     print(json.dumps(resultado, ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_investigar(args) -> int:
+    """Loop de investigacao (Fase E) por texto livre ou pela fonte
+    (Fase G). Especialistas nao sao configurados na CLI: sinal de
+    banco/host degrada declarado no relatorio, como no loop."""
+    import consolidacao
+    if getattr(args, "fonte", None):
+        fonte_alertas, resultado = _processar_fonte_cli(args)
+        saida = {"fonte": fonte_alertas.resumo_resultado(resultado),
+                 "investigacoes": []}
+        if resultado["aceitos"]:
+            with _servidor(args) as servidor:
+                investigacoes = fonte_alertas.investigar_grupos(
+                    servidor, resultado)
+            saida["investigacoes"] = [{
+                "fonte": inv["fonte"],
+                "investigacao_id": inv["investigacao_id"],
+                "triagem": inv["triagem"],
+                "roteamento": inv["roteamento"],
+                "relatorio_erros": inv["relatorio_erros"],
+                "relatorio_md": inv["relatorio_md"],
+            } for inv in investigacoes]
+        print(json.dumps(saida, ensure_ascii=False, indent=1))
+        return 1 if resultado.get("degradacao_fonte") else 0
+    with _servidor(args) as servidor:
+        r = consolidacao.investigar_loop(servidor, _ler_alerta(args))
+    print(json.dumps({
+        "investigacao_id": r["investigacao_id"],
+        "triagem": r["triagem"], "roteamento": r["roteamento"],
+        "relatorio_erros": r["relatorio_erros"],
+        "relatorio_md": r["relatorio_md"],
+    }, ensure_ascii=False, indent=1))
     return 0
 
 
@@ -692,7 +751,21 @@ def main() -> int:
     p = sub.add_parser("triagem")
     p.add_argument("--alerta")
     p.add_argument("--arquivo")
+    p.add_argument("--fonte",
+                   help="arquivo JSON/JSONL da fonte de alertas "
+                        "somente leitura (Fase G)")
+    p.add_argument("--janela-dedup-segundos", type=int, default=900,
+                   help="janela de deduplicacao da fonte (padrao 900)")
     p.set_defaults(func=cmd_triagem)
+    p = sub.add_parser("investigar")
+    p.add_argument("--alerta")
+    p.add_argument("--arquivo")
+    p.add_argument("--fonte",
+                   help="arquivo JSON/JSONL da fonte de alertas "
+                        "somente leitura (Fase G)")
+    p.add_argument("--janela-dedup-segundos", type=int, default=900,
+                   help="janela de deduplicacao da fonte (padrao 900)")
+    p.set_defaults(func=cmd_investigar)
     p = sub.add_parser("perguntar")
     p.add_argument("pergunta")
     p.set_defaults(func=cmd_perguntar)
